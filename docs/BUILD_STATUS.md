@@ -26,6 +26,8 @@
 - `GET /`: returned HTTP 200 with the expected HTML content type.
 - `GET /api/assistant` is intentionally not available without a configured provider; POST without credentials returns `503 provider_not_configured`.
 
+- GitHub Actions: the latest workflow job is marked failed before any steps were reported; the connected GitHub interface returned no job logs. The cause remains unresolved. Local tests, syntax checks, build and HTTP smoke checks passed independently.
+
 ## Not yet implemented or verified
 
 - Native Snap Lens Studio project.
