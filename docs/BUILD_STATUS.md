@@ -36,4 +36,4 @@
 - Real vehicle diagnostics, veterinary diagnosis, structural certification, or calibrated flood/physics simulation.
 - Live remote AI provider call; no provider credentials were supplied.
 - Real-device camera, speech and mobile-browser QA.
-- Public GitHub repository creation/push. The local source tree is ready; remote creation requires an authenticated GitHub browser session because the connected GitHub action set does not expose repository creation.
+- Public release: not yet made. The repository is private; the initial source, tests, documentation and CI workflow are committed to `main`. Keep it private until the native Lens work, asset provenance and submission-readiness review are complete.
