@@ -448,3 +448,241 @@ async function askAssistant() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (response.status === 503 || data.code === 'provider_not_configured') {
+        state.assistantResult = state.imageDataUrl
+          ? 'Your image is captured locally, but visual understanding is not connected. No AI image analysis was performed. Configure the server-side model adapter to enable it. You can still use the curated playbooks.'
+          : 'The AI model is not connected yet. No AI response was generated. You can still use the curated playbooks and supported workflows.';
+      } else {
+        state.assistantResult = data.error || 'The assistant could not complete this request. Please try again.';
+      }
+      state.assistantStatus = 'error';
+    } else {
+      state.assistantResult = String(data.answer || 'The model returned an empty response.').slice(0, 8000);
+      state.assistantStatus = 'done';
+    }
+  } catch {
+    state.assistantResult = 'The local assistant endpoint is unavailable. Run the SPECS server and try again. No image was sent.';
+    state.assistantStatus = 'error';
+  }
+  render();
+}
+
+async function handleCameraStart() {
+  try {
+    state.cameraStream = await startCamera();
+    state.imageDataUrl = '';
+    state.imageLabel = '';
+    render();
+  } catch (error) {
+    showToast(error.message || 'Could not start the camera.');
+  }
+}
+
+function handleCameraStop() {
+  stopCamera(state.cameraStream);
+  state.cameraStream = null;
+  render();
+}
+
+function handleCapture() {
+  try {
+    const video = app.querySelector('#camera-preview');
+    state.imageDataUrl = captureFrame(video);
+    state.imageLabel = 'Captured frame · stored in this tab';
+    stopCamera(state.cameraStream);
+    state.cameraStream = null;
+    render();
+  } catch (error) { showToast(error.message); }
+}
+
+async function handleUpload(file) {
+  try {
+    state.imageDataUrl = await readImageFile(file);
+    state.imageLabel = `${file.name} · resized in browser`;
+    stopCamera(state.cameraStream);
+    state.cameraStream = null;
+    render();
+  } catch (error) { showToast(error.message); }
+}
+
+function updateStepDone() {
+  if (!state.scenario) return;
+  state.completed.add(state.currentStep);
+  const next = state.scenario.steps.findIndex((_, index) => !state.completed.has(index));
+  state.currentStep = next === -1 ? state.scenario.steps.length - 1 : next;
+  render();
+}
+
+function saveCurrentSession() {
+  if (!state.scenario) return showToast('Start a guided session before saving.');
+  const ok = saveSession({
+    id: `${state.scenario.id}-${Date.now()}`,
+    scenarioId: state.scenario.id,
+    title: state.scenario.title,
+    completedSteps: state.completed.size,
+    totalSteps: state.scenario.steps.length,
+    savedAt: new Date().toISOString()
+  });
+  state.sessions = listSessions();
+  showToast(ok ? 'Session saved on this device.' : 'Could not save session on this device.');
+}
+
+function updateRipple() {
+  const rainfall = Number(app.querySelector('#rainfall-range')?.value ?? state.ripple.rainfall);
+  const drainage = Number(app.querySelector('#drainage-range')?.value ?? state.ripple.drainage);
+  const barrier = Number(app.querySelector('#barrier-range')?.value ?? state.ripple.barrier);
+  state.ripple = simulateFlood({ rainfall, drainage, barrier });
+  const data = state.ripple;
+  const values = {
+    '#rainfall-value': `${data.rainfall}%`, '#drainage-value': `${data.drainage}%`, '#barrier-value': `${data.barrier}%`,
+    '#water-level': `${data.waterLevel}%`, '#homes-affected': String(data.affectedHomes), '#risk-level': data.risk,
+    '#ripple-explanation': data.explanation
+  };
+  for (const [selector, value] of Object.entries(values)) {
+    const node = app.querySelector(selector);
+    if (node) node.textContent = value;
+  }
+  const risk = app.querySelector('#risk-level');
+  if (risk) risk.className = `risk-${data.risk.toLowerCase()}`;
+  const svg = app.querySelector('.ripple-scene');
+  if (svg) {
+    const waterY = 244 - Math.round(data.waterLevel * 1.42);
+    const waterPath = svg.querySelector('path[fill="url(#waterFill)"]');
+    const wavePath = svg.querySelector('path[stroke="#b6fff0"]');
+    const label = svg.querySelector('text[text-anchor="end"]');
+    const barrier = svg.querySelector('[data-barrier]');
+    const barrierLabel = svg.querySelector('[data-barrier-label]');
+    if (waterPath) waterPath.setAttribute('d', `M0 ${waterY} Q110 ${waterY - 9} 220 ${waterY} T440 ${waterY} T720 ${waterY} V290 H0Z`);
+    if (wavePath) wavePath.setAttribute('d', `M0 ${waterY} Q110 ${waterY - 9} 220 ${waterY} T440 ${waterY} T720 ${waterY}`);
+    if (label) label.textContent = `WATER ${data.waterLevel}%`;
+    if (barrier) barrier.setAttribute('y', String(Math.max(150, 240 - data.barrier * .55)));
+    if (barrierLabel) barrierLabel.setAttribute('y', String(Math.max(140, 230 - data.barrier * .55)));
+  }
+}
+
+function updateForce() {
+  const force = Number(app.querySelector('#force-range')?.value ?? state.force);
+  const friction = Number(app.querySelector('#friction-range')?.value ?? state.friction);
+  state.force = force; state.friction = friction;
+  const net = Math.max(0, force - friction);
+  const object = app.querySelector('.force-object');
+  const arrow = app.querySelector('.force-arrow');
+  if (object) object.style.transform = `translateX(${Math.min(150, net * 1.35)}px)`;
+  if (arrow) arrow.style.width = `${Math.max(16, Math.round(net * 2.6))}px`;
+  const setText = (selector, value) => { const node = app.querySelector(selector); if (node) node.textContent = value; };
+  setText('#force-value', `${force}%`); setText('#friction-value', `${friction}%`); setText('#net-force', String(net));
+  setText('#motion-state', net > 10 ? 'Moves' : 'Little movement');
+  setText('#force-explanation', net > 10 ? 'The applied push is greater than the opposing friction in this simplified example.' : 'Friction nearly balances the push. Increase the push or reduce friction to change the outcome.');
+}
+
+app.addEventListener('input', (event) => {
+  if (event.target.id === 'prompt-input') state.prompt = event.target.value;
+  if (event.target.id === 'phrase-input') state.phraseText = event.target.value;
+  if (['rainfall-range', 'drainage-range', 'barrier-range'].includes(event.target.id)) updateRipple();
+  if (['force-range', 'friction-range'].includes(event.target.id)) updateForce();
+});
+
+app.addEventListener('change', (event) => {
+  if (event.target.id === 'photo-upload' && event.target.files?.[0]) handleUpload(event.target.files[0]);
+});
+
+app.addEventListener('submit', (event) => {
+  if (event.target.id === 'prompt-form') {
+    event.preventDefault();
+    state.prompt = app.querySelector('#prompt-input')?.value ?? state.prompt;
+    askAssistant();
+  }
+  if (event.target.id === 'evidence-form') {
+    event.preventDefault();
+    saveEvidenceFromForm();
+  }
+});
+
+app.addEventListener('click', async (event) => {
+  const moduleTarget = event.target.closest('[data-module]');
+  if (moduleTarget) {
+    state.activeModule = moduleTarget.dataset.module;
+    state.scenario = null; state.completed = new Set(); state.safetyResult = null;
+    state.assistantResult = ''; state.assistantStatus = 'idle'; state.prompt = '';
+    render(); return;
+  }
+  const objectTarget = event.target.closest('[data-object]');
+  if (objectTarget) { state.selectedObject = objectTarget.dataset.object; render(); return; }
+  const intentTarget = event.target.closest('[data-intent]');
+  if (intentTarget) { state.selectedIntent = intentTarget.dataset.intent; render(); return; }
+  const evidenceDeleteTarget = event.target.closest('[data-evidence-delete]');
+  if (evidenceDeleteTarget) { deleteEvidence(evidenceDeleteTarget.dataset.evidenceDelete); state.evidence = listEvidence(); render(); return; }
+  const scenarioTarget = event.target.closest('[data-scenario]');
+  if (scenarioTarget) { beginScenario(scenarioTarget.dataset.scenario); return; }
+  const promptTarget = event.target.closest('[data-prompt]');
+  if (promptTarget) {
+    state.prompt = promptTarget.dataset.prompt || '';
+    if (promptTarget.dataset.scenario) beginScenario(promptTarget.dataset.scenario);
+    else { render(); askAssistant(); }
+    return;
+  }
+  const phraseTarget = event.target.closest('[data-phrase]');
+  if (phraseTarget) { state.phraseText = phraseTarget.dataset.phrase; speak(state.phraseText); return; }
+  const stepTarget = event.target.closest('[data-step]');
+  if (stepTarget && state.scenario) { state.currentStep = Number(stepTarget.dataset.step); render(); return; }
+  const eventTarget = event.target.closest('[data-event]');
+  if (eventTarget) { state.selectedEvent = Number(eventTarget.dataset.event); render(); return; }
+  const tabTarget = event.target.closest('[data-learn-tab]');
+  if (tabTarget) { state.learnTab = tabTarget.dataset.learnTab; render(); return; }
+  const actionTarget = event.target.closest('[data-action]');
+  if (!actionTarget) return;
+  const action = actionTarget.dataset.action;
+  if (action === 'start-camera') await handleCameraStart();
+  else if (action === 'stop-camera') handleCameraStop();
+  else if (action === 'capture-frame') handleCapture();
+  else if (action === 'clear-frame') { state.imageDataUrl = ''; state.imageLabel = ''; render(); }
+  else if (action === 'complete-step') updateStepDone();
+  else if (action === 'reset-task') { if (state.scenario) beginScenario(state.scenario.id); }
+  else if (action === 'save-session') saveCurrentSession();
+  else if (action === 'speak-step' && state.scenario) speak(state.scenario.steps[state.currentStep]?.detail || '');
+  else if (action === 'toggle-history') { state.showHistory = !state.showHistory; state.sessions = listSessions(); render(); }
+  else if (action === 'clear-sessions') { if (window.confirm('Clear saved SPECS session history on this device?')) { clearSessions(); state.sessions = []; render(); } }
+  else if (action === 'toggle-large-text') { state.largeText = !state.largeText; render(); }
+  else if (action === 'start-prompt-voice') {
+    const recognition = startSpeechRecognition({
+      continuous: false, interimResults: false,
+      onResult: (transcript) => { state.prompt = transcript; const input = app.querySelector('#prompt-input'); if (input) input.value = transcript; },
+      onError: (error) => showToast(`Voice input: ${error}`)
+    });
+    state.promptRecognition = recognition;
+    if (recognition) recognition.onend = () => { state.promptRecognition = null; };
+    else showToast('Speech input is not supported in this browser.');
+  }
+  else if (action === 'start-captions') {
+    state.captionText = '';
+    state.speechRecognition = startSpeechRecognition({
+      onResult: (transcript) => { state.captionText = transcript; const output = app.querySelector('#caption-output'); if (output) output.textContent = transcript; },
+      onError: (error) => { state.speechNotice = `Speech recognition reported: ${error}`; state.isListening = false; render(); }
+    });
+    state.isListening = Boolean(state.speechRecognition);
+    if (state.speechRecognition) state.speechRecognition.onend = () => { state.isListening = false; state.speechRecognition = null; if (app.querySelector('#caption-output')) render(); };
+    if (!state.speechRecognition) state.speechNotice = 'This browser does not expose speech recognition. You can still use the phrase board and text-to-speech.';
+    render();
+  }
+  else if (action === 'stop-captions') { state.speechRecognition?.stop?.(); state.speechRecognition = null; state.isListening = false; render(); }
+  else if (action === 'clear-captions') { state.captionText = ''; render(); }
+  else if (action === 'speak-custom') { state.phraseText = app.querySelector('#phrase-input')?.value ?? state.phraseText; if (!speak(state.phraseText)) showToast('Text-to-speech is not supported in this browser.'); }
+  else if (action === 'reset-ripple') { state.ripple = simulateFlood({ rainfall: 52, drainage: 48, barrier: 40 }); render(); }
+  else if (action === 'export-evidence') downloadEvidence();
+  else if (action === 'clear-evidence') { if (window.confirm('Clear all SPECS evidence notes stored on this device?')) { clearEvidence(); state.evidence = []; render(); } }
+  else if (action === 'event-prev') { state.selectedEvent = Math.max(0, state.selectedEvent - 1); render(); }
+  else if (action === 'event-next') { state.selectedEvent = Math.min(eventData.length - 1, state.selectedEvent + 1); render(); }
+});
+
+window.addEventListener('beforeunload', () => {
+  stopCamera(state.cameraStream);
+  state.speechRecognition?.stop?.();
+  state.promptRecognition?.stop?.();
+  stopSpeaking();
+});
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
+render();
