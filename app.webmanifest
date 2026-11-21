@@ -1,0 +1,10 @@
+{
+  "name": "SPECS — Real-world assistant",
+  "short_name": "SPECS",
+  "description": "A privacy-first assistant for understanding and doing things in the real world.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b20",
+  "theme_color": "#101b20",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "specs-real-world-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A privacy-first, multimodal real-world assistant prototype: see more, understand more, do more.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs --dist",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check src/main.js && node --check src/modules/planner.js && node --check src/modules/evidence.js && node --check src/modules/safety.js && node --check src/modules/simulator.js && node --check src/modules/media.js && node --check src/modules/speech.js && node --check src/modules/storage.js && node --check scripts/build.mjs && node --check sw.js"
+  }
+}
