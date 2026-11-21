@@ -39,3 +39,11 @@
 - Live remote AI provider call; no provider credentials were supplied.
 - Real-device camera, speech and mobile-browser QA.
 - Public release: not yet made. The repository is private; the initial source, tests, documentation and CI workflow are committed to `main`. Keep it private until the native Lens work, asset provenance and submission-readiness review are complete.
+
+## Native Lens feature branch (21 November 2026)
+
+- Copied official Snap 5.25 Base Template scene/project metadata into `lens-native/`, with a custom controller scene node and license attribution.
+- Added `SPECSFieldGuide.ts` InteractionKit component, pure `GuideEngine.ts`, provenance boundary, 20 native-domain tests, official binary restoration helper and CLAD handoff instructions.
+- Local state/provenance tests: **20/20 pass** with Node 22 type stripping. Together with the browser tests, **47/47 pass locally**; root browser syntax checks and static build pass.
+- **Not verified:** Lens Studio import and compilation, official Git LFS package restoration on a connected machine, SIK button objects and bindings, native Preview, CLAD and LEAF execution, real-device behavior or official Devpost planning skill completion.
+- GitHub CI was previously failing before reporting steps. No remote CI pass is claimed until a workflow completes successfully.

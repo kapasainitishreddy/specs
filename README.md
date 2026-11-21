@@ -57,3 +57,9 @@ This is a working browser prototype and shared product foundation—not a finish
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Native SPECS Lens Studio project — development branch
+
+The new `lens-native/` project is based on the official Snap 5.25 Base Template and adds a scripted Field Guide with 20 independently tested state/provenance cases. Its source, attribution, and CLAD setup are on the [native Lens feature branch](https://github.com/kapasainitishreddy/specs/tree/feat/specs-native-field-guide-20261121/lens-native). `npm run lens:deps` restores official Git LFS assets locally; `npm run test:lens` verifies guide logic on Node 22+.
+
+The native build is **not Lens Studio Preview verified**: CLAD scene assembly, SIK button wiring, LEAF tests, and Devpost's user-led `plan-lens` approval remain outstanding. Do not claim this draft is a completed hackathon Lens.

@@ -12,6 +12,9 @@
     "start": "node server.mjs --dist",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server.mjs && node --check src/main.js && node --check src/modules/planner.js && node --check src/modules/evidence.js && node --check src/modules/safety.js && node --check src/modules/simulator.js && node --check src/modules/media.js && node --check src/modules/speech.js && node --check src/modules/storage.js && node --check scripts/build.mjs && node --check sw.js"
+    "check": "node --check server.mjs && node --check src/main.js && node --check src/modules/planner.js && node --check src/modules/evidence.js && node --check src/modules/safety.js && node --check src/modules/simulator.js && node --check src/modules/media.js && node --check src/modules/speech.js && node --check src/modules/storage.js && node --check scripts/build.mjs && node --check sw.js",
+    "test:lens": "node --experimental-strip-types --test lens-native/tests/*.test.mjs",
+    "test:all": "npm test && npm run test:lens",
+    "lens:deps": "node lens-native/tools/restore-official-assets.mjs"
   }
 }

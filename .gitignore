@@ -6,3 +6,9 @@ dist/
 .DS_Store
 coverage/
 *.log
+
+# Official sample binary dependencies are fetched from pinned upstream via npm run lens:deps
+lens-native/Packages/*.lspkg
+lens-native/Assets/Render/Echopark.hdr
+lens-native/.mcp.json
+lens-native/.virtual-scene.json
