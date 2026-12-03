@@ -11,7 +11,8 @@ const start = () => {
 test('guide starts in choose and does not claim recognition', () => {
   const e = new GuideEngine();
   assert.equal(e.getSnapshot().phase, 'choose');
-  assert.match(getGuidePresentation(e).body, /virtual practice rig/);
+  assert.match(getGuidePresentation(e).body, /Scan a stationary bicycle/);
+  assert.match(getGuidePresentation(e).footer, /virtual rig/);
   assert.equal(getGuidePresentation(e).showChainRoute, false);
 });
 test('only explicit known target starts training', () => {
@@ -19,6 +20,12 @@ test('only explicit known target starts training', () => {
   assert.equal(e.transition('start', { target: 'car' }).reason, 'unsupported_target');
   assert.equal(e.getSnapshot().phase, 'choose');
   assert.equal(e.transition('start', { target: 'training-bicycle' }).ok, true);
+});
+test('the camera target starts the same confirmation-gated safety checks', () => {
+  const e = new GuideEngine();
+  assert.equal(e.transition('start', { target: 'camera-bicycle' }).ok, true);
+  assert.equal(e.getStep().id, 'stationary');
+  assert.equal(e.transition('next').reason, 'confirmation_required');
 });
 test('cannot advance before user confirms step', () => {
   const e = start();

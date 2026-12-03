@@ -9,6 +9,7 @@ import { Button } from 'UIKit.lspkg/Scripts/Components/Button/Button';
 import { GuideEngine, getGuidePresentation, type GuidePhase, type GuideEvent, type Step } from './GuideEngine';
 import { answerBikePractice, getPracticeCard, startBikePractice, type BikePractice, type PracticeControl } from './BikePractice';
 import { createTrainingRig } from './TrainingRig';
+import { BikeVision } from './BikeVision';
 import { FieldActivities, type FieldMode } from './FieldActivities';
 import { FieldModesUI, type ModeCard } from './FieldModesUI';
 import { HomeChecklist, type HomeTransport } from './HomeChecklist';
@@ -18,10 +19,11 @@ const REPEAT_PRESS_INTERVAL_SECONDS = 0.75;
 const LOCAL_FIELD_KEY = 'specs-field-guide.activities.v1';
 const LOCAL_HOME_KEY = 'specs-field-guide.home.v1';
 type FieldScreen = FieldMode | 'menu' | 'quiet' | 'privacy' | 'home';
-type GuideControl = GuideEvent | PracticeControl | 'modes' | 'home';
+type GuideControl = GuideEvent | PracticeControl | 'modes' | 'home' | 'scan' | 'place' | 'exit-scan';
+type ScanStage = 'scanning' | 'found' | 'placing' | 'retry' | 'guide';
 
 const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
-  choose: ['start', 'modes', 'practice', 'home'],
+  choose: ['scan', 'start', 'modes', 'practice', 'home'],
   guide: ['back', 'confirm', 'next', 'stop'],
   review: ['back', 'next', 'stop'],
   complete: ['reset'],
@@ -29,7 +31,7 @@ const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
 };
 
 const PRACTICE_BUTTONS: ReadonlyArray<[PracticeControl, string, number, number]> = [
-  ['practice', 'PRACTICE', -23, 11],
+  ['practice', 'PRACTICE', 9, 10],
   ['chain', 'CHAIN', -18, 10],
   ['derailleur', 'DERAILLEUR', -6, 12],
   ['crank', 'CRANK', 6, 10],
@@ -52,7 +54,7 @@ const MENU_CARD: ModeCard = {
 
 const PRIVACY_CARD: ModeCard = {
   title: 'Your privacy',
-  body: 'This Lens uses no camera images, microphone audio, location history, or cloud AI.',
+  body: 'Scan Bike requests the camera only when you start a live scan. The Lens does not save or send scan frames.',
   hint: 'Saved issue categories and sighting counts stay in local Lens storage. Quiet sessions are temporary.',
   choices: []
 };
@@ -76,10 +78,17 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   @input @allowUndefined wheelMarker: SceneObject | undefined;
   @input enableLogs: boolean = true;
   @input homePairLink: string = '';
+  @input @allowUndefined bikeDeviceModel: MLAsset | undefined;
+  @input scanFromPreviewCamera: boolean = false;
 
   private guide: GuideEngine = new GuideEngine();
   private unsubscribe: Array<() => void> = [];
   private demoRoot: SceneObject | null = null;
+  private trainer: SceneObject | null = null;
+  private heading: Text | null = null;
+  private vision: BikeVision | null = null;
+  private scanStage: ScanStage | null = null;
+  private scanFeedback = '';
   private markers: Partial<Record<Step['anchor'], SceneObject>> = {};
   private chainRoute: SceneObject | null = null;
   private controls: Partial<Record<GuideControl, SceneObject>> = {};
@@ -104,6 +113,7 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     const root = this.createObject(this.getSceneObject(), 'Field Guide training station', new vec3(0, -6, -135));
     this.demoRoot = root;
     const heading = this.createText(root, 'Training label', new vec3(-15, 13, 0), 66, 34, 3);
+    this.heading = heading;
     heading.text = 'BICYCLE TRAINING RIG';
     heading.textFill.color = new vec4(0.64, 0.84, 0.9, 1);
 
@@ -116,6 +126,7 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     } else {
       const rig = createTrainingRig(root);
       this.chainRoute = rig.chainRoute;
+      this.trainer = rig.chainRoute.getParent();
       for (const part of Object.keys(rig.markers) as Step['anchor'][]) {
         this.markers[part] = customMarkers[part] || rig.markers[part];
       }
@@ -127,15 +138,18 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     this.statusText = this.statusText || this.createText(root, 'Progress and feedback', new vec3(0, -24, 0), 60, 60, 4);
     this.statusText.textFill.color = new vec4(1, 0.85, 0.51, 1);
 
-    this.bindControl(root, 'start', 'START TRAINING', -7, 16, this.startButton, () => this.startManualTarget());
+    this.bindControl(root, 'scan', 'SCAN BIKE', -25, 12, undefined, () => this.scanBike());
+    this.bindControl(root, 'exit-scan', 'EXIT SCAN', 18, 12, undefined, () => this.reset());
+    this.bindControl(root, 'place', 'PIN DRIVETRAIN', -6, 17, undefined, () => this.pinDrivetrain());
+    this.bindControl(root, 'start', 'TRAINING', -12, 12, this.startButton, () => this.startManualTarget());
     this.bindControl(root, 'back', 'BACK', -18, 10, this.backButton, () => this.back());
     this.bindControl(root, 'confirm', 'CONFIRM', -6, 11, this.confirmButton, () => this.confirm());
     this.bindControl(root, 'next', 'NEXT', 6, 10, this.nextButton, () => this.advance());
     this.bindControl(root, 'stop', 'STOP', 18, 10, this.stopButton, () => this.stop());
     // Keep RESET clear of START so a repeated input cannot select the new button.
     this.bindControl(root, 'reset', 'RESET', -18, 13, this.resetButton, () => this.reset());
-    this.bindControl(root, 'modes', 'MORE MODES', 9, 13, undefined, () => this.openModes());
-    this.bindControl(root, 'home', 'HOME', 23, 10, undefined, () => this.openHome());
+    this.bindControl(root, 'modes', 'MODES', -1, 9, undefined, () => this.openModes());
+    this.bindControl(root, 'home', 'HOME', 21, 10, undefined, () => this.openHome());
     for (const [action, label, x, width] of PRACTICE_BUTTONS) {
       this.bindControl(root, action, label, x, width, undefined, () => this.selectPracticeAction(action));
     }
@@ -182,7 +196,7 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     } else {
       const object = this.createObject(root, label, new vec3(x, -16, 0));
       const button = object.createComponent(Button.getTypeName()) as Button;
-      button.setVariant({ theme: 'System3', shape: 'Rectangle', style: event === 'start' || event === 'confirm' ? 'Primary' : 'Secondary' });
+      button.setVariant({ theme: 'System3', shape: 'Rectangle', style: ['start', 'confirm', 'scan', 'place'].includes(event) ? 'Primary' : 'Secondary' });
       button.size = new vec3(width, 5, 1);
       button.initialize();
       const caption = this.createText(object, `${label} caption`, new vec3(0, 0, 0.85), 64, width - 1, 3.6);
@@ -194,28 +208,112 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   }
 
   private updateView(): void {
+    if (this.scanStage && this.scanStage !== 'guide') { this.renderScan(); return; }
     const presentation = getGuidePresentation(this.guide);
     const practice = this.practice ? getPracticeCard(this.practice) : null;
     const view = practice || presentation;
     if (this.titleText) this.titleText.text = view.title;
-    if (this.bodyText) this.bodyText.text = !practice && presentation.showChainRoute && !this.chainRoute
-      ? 'Locate the rear sprocket and front chainring. On a stable bike, seat the chain with the drivetrain still.'
-      : view.body;
+    let instruction = view.body;
+    if (!practice && presentation.showChainRoute) {
+      if (this.vision?.sample) instruction = 'Follow the gold line off the rear sprocket. Locate the front chainring. Seat the chain with the drivetrain still.';
+      else if (this.vision || !this.chainRoute) instruction = 'Locate the rear sprocket and front chainring. On a stable bike, seat the chain with the drivetrain still.';
+    }
+    if (this.bodyText) this.bodyText.text = instruction;
     if (this.footerText) this.footerText.text = view.footer;
     const state = this.guide.getSnapshot();
     if (this.statusText) {
       this.statusText.text = practice
         ? `${practice.answered}/2 practice checks`
-        : this.feedback || `${state.confirmed.length}/${this.guide.steps.length} checks confirmed · Training only`;
+        : this.feedback || `${state.confirmed.length}/${this.guide.steps.length} confirmed · ${this.vision ? (this.vision.sample ? 'Photo Preview' : 'Camera guide') : 'Training only'}`;
     }
     for (const [part, marker] of Object.entries(this.markers)) {
-      if (marker) marker.enabled = view.target === part;
+      if (marker) marker.enabled = !this.vision && view.target === part;
     }
-    if (this.chainRoute) this.chainRoute.enabled = !practice && presentation.showChainRoute;
-    this.activeControls = practice?.controls ?? VISIBLE_CONTROLS[state.phase];
+    if (this.chainRoute) this.chainRoute.enabled = !this.vision && !practice && presentation.showChainRoute;
+    this.vision?.showPart(view.target, presentation.showChainRoute, view.title, instruction);
+    if (this.heading && this.vision?.sample) {
+      this.heading.text = view.target && view.target !== 'wheel' && view.target !== 'crank'
+        ? 'DRIVETRAIN PHOTO · PREVIEW' : 'REAL BIKE PHOTO · PREVIEW';
+    }
+    this.showControls(practice?.controls ?? VISIBLE_CONTROLS[state.phase]);
+  }
+
+  private showControls(controls: readonly GuideControl[]): void {
+    this.activeControls = controls;
     for (const [event, control] of Object.entries(this.controls)) {
       if (control) control.enabled = this.activeControls.includes(event as GuideControl);
     }
+  }
+
+  scanBike(): void {
+    if ((this.scanStage && this.scanStage !== 'retry') || !this.demoRoot || this.guide.getSnapshot().phase !== 'choose') return;
+    try {
+      this.vision?.destroy();
+      this.vision = new BikeVision(this, this.demoRoot, {
+        model: this.bikeDeviceModel, editorCamera: this.scanFromPreviewCamera, font: this.readingFont
+      });
+      if (this.trainer) this.trainer.enabled = false;
+      if (this.heading) this.heading.text = this.vision.sample ? 'REAL BIKE PHOTO · PREVIEW' : 'LIVE BIKE SCAN';
+      this.scanStage = 'scanning';
+      this.updateView();
+      this.vision.scan((result, failure) => {
+        if (result) {
+          this.vision?.showDetection(result);
+          this.scanStage = 'found';
+          this.scanFeedback = 'Bicycle detected · ' + Math.round(result.score * 100) + '% model confidence';
+          this.log(this.scanFeedback);
+        } else {
+          this.scanStage = 'retry';
+          this.scanFeedback = failure || 'No bicycle found. Frame one stationary bike in good light.';
+          this.log('SCAN: ' + this.scanFeedback);
+        }
+        this.updateView();
+      });
+    } catch (error) {
+      this.scanStage = 'retry';
+      this.scanFeedback = 'Bike scan could not start. Exit or try again.';
+      this.log('SCAN: ' + error);
+      this.updateView();
+    }
+  }
+
+  pinDrivetrain(): void {
+    if (this.scanStage !== 'found' || !this.vision) return;
+    this.scanStage = 'placing';
+    this.updateView();
+    this.vision.place(success => {
+      if (!success) {
+        this.scanStage = 'found';
+        this.scanFeedback = 'No surface found. Aim at the stationary drivetrain and retry.';
+        this.updateView();
+        return;
+      }
+      this.scanStage = 'guide';
+      this.apply('PIN DRIVETRAIN', this.guide.transition('start', { target: 'camera-bicycle' }));
+    });
+  }
+
+  private renderScan(): void {
+    const found = this.scanStage === 'found';
+    const busy = this.scanStage === 'scanning' || this.scanStage === 'placing';
+    if (this.titleText) this.titleText.text = found ? 'BICYCLE FOUND' : busy ? 'ARIADNE’S THREAD' : 'SCAN NEEDS A RETRY';
+    if (this.bodyText) this.bodyText.text = found
+      ? (this.vision?.sample ? 'This is a real bike photo. Pin the drivetrain to open the annotated repair lesson.' : 'Aim the center of your view at the chain and rear gears. Pin only once you can see them.')
+      : this.scanStage === 'scanning' ? 'Finding a bicycle in the frame.' : this.scanStage === 'placing'
+        ? 'Looking for the surface you aimed at.' : this.scanFeedback;
+    if (this.footerText) this.footerText.text = found
+      ? 'Start with the bike stable and away from traffic.' : 'The Lens does not confirm repair safety.';
+    if (this.statusText) this.statusText.text = found ? this.scanFeedback : this.vision?.sample ? 'Photo sample · SPECS Preview' : 'Camera guide';
+    this.showControls(found ? ['place', 'exit-scan'] : busy ? ['exit-scan'] : ['scan', 'exit-scan']);
+  }
+
+  private clearVision(): void {
+    this.vision?.destroy();
+    this.vision = null;
+    this.scanStage = null;
+    this.scanFeedback = '';
+    if (this.trainer) this.trainer.enabled = true;
+    if (this.heading) this.heading.text = 'BICYCLE TRAINING RIG';
   }
 
   private selectPracticeAction(action: PracticeControl): void {
@@ -362,9 +460,10 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   advance(): void { this.apply('NEXT', this.guide.transition('next')); }
   back(): void { this.apply('BACK', this.guide.transition('back')); }
   stop(): void { this.apply('STOP', this.guide.transition('stop', { reason: 'Stopped by user. If any part looks unsafe, ask a qualified bicycle mechanic.' })); }
-  reset(): void { this.apply('RESET', this.guide.transition('reset')); }
+  reset(): void { this.clearVision(); this.apply('RESET', this.guide.transition('reset')); }
 
   private dispose(): void {
+    this.clearVision();
     this.panel?.destroy();
     this.panel = null;
     for (const remove of this.unsubscribe) remove();

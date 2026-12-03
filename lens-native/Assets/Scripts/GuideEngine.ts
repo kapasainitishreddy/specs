@@ -104,7 +104,7 @@ export class GuideEngine {
     if (this.phase === 'stopped' || this.phase === 'complete') return this.result(false, 'reset_required');
     if (event === 'start') {
       if (this.phase !== 'choose') return this.result(false, 'already_started');
-      if (context.target !== 'training-bicycle') return this.result(false, 'unsupported_target');
+      if (context.target !== 'training-bicycle' && context.target !== 'camera-bicycle') return this.result(false, 'unsupported_target');
       this.target = context.target; this.phase = 'guide'; this.updatedAt++;
       return this.result(true);
     }
@@ -141,8 +141,8 @@ export function getGuidePresentation(engine: GuideEngine): {
   const state = engine.getSnapshot();
   if (state.phase === 'choose') return {
     title: 'ARIADNE’S THREAD',
-    body: 'Ariadne had a thread. You have a bicycle chain. Follow its route on a virtual practice rig.',
-    footer: 'Start the five-step lesson or choose PRACTICE for two quick challenges.', target: null, canAdvance: false, showChainRoute: false
+    body: 'Ariadne had a thread. You have a slipped chain. Scan a stationary bicycle to follow the repair guide.',
+    footer: 'Choose Training for the virtual rig or Practice to learn the parts.', target: null, canAdvance: false, showChainRoute: false
   };
   if (state.phase === 'stopped') return {
     title: 'STOPPED — GET HELP', body: state.stoppedReason || 'User stopped the session',

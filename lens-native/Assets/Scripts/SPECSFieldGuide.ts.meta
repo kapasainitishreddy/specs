@@ -30,6 +30,7 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     backButton: false
+    bikeDeviceModel: false
     bodyText: false
     chainMarker: false
     confirmButton: false
@@ -37,8 +38,10 @@
     derailleurMarker: false
     enableLogs: false
     footerText: false
+    homePairLink: false
     nextButton: false
     resetButton: false
+    scanFromPreviewCamera: false
     sprocketMarker: false
     startButton: false
     statusText: false
@@ -70,6 +73,9 @@
       crankMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       wheelMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       enableLogs: true
+      homePairLink: ""
+      bikeDeviceModel: !<reference.MLAsset> 00000000-0000-0000-0000-000000000000
+      scanFromPreviewCamera: false
   ScriptTypes:
     -
       {}
@@ -90,3 +96,6 @@
     - // @input SceneObject crankMarker
     - // @input SceneObject wheelMarker
     - // @input bool enableLogs = true
+    - // @input string homePairLink
+    - // @input Asset.MLAsset bikeDeviceModel
+    - // @input bool scanFromPreviewCamera

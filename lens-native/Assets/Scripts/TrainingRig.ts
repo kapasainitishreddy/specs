@@ -16,7 +16,7 @@ const ANCHORS: Record<Part, { center: Point; radius: number }> = {
   crank: { center: CRANK, radius: 5 }
 };
 
-function ring([x, y]: Point, radius: number, width: number, segments = 28): Stroke[] {
+export function ring([x, y]: Point, radius: number, width: number, segments = 28): Stroke[] {
   const point = (i: number): Point => {
     const angle = i * 2 * Math.PI / segments;
     return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)];
@@ -24,7 +24,7 @@ function ring([x, y]: Point, radius: number, width: number, segments = 28): Stro
   return Array.from({ length: segments }, (_, i) => [point(i), point(i + 1), width]);
 }
 
-function draw(parent: SceneObject, name: string, strokes: Stroke[], material: Material, z: number): SceneObject {
+export function draw(parent: SceneObject, name: string, strokes: Stroke[], material: Material, z: number): SceneObject {
   const object = global.scene.createSceneObject(name);
   object.setParent(parent);
   object.getTransform().setLocalPosition(new vec3(0, 0, z));
