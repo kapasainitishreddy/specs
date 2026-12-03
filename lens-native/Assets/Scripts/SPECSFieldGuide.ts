@@ -291,7 +291,6 @@ export class SPECSFieldGuide extends BaseScriptComponent {
         this.renderMode();
       } else {
         const selection = this.home.choose(id, Date.now());
-        this.log(`HOME: ${id}`);
         this.renderMode();
         void selection.then(() => { if (this.screen === 'home') this.renderMode(); });
       }
