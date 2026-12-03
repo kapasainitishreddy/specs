@@ -19,6 +19,8 @@ const paths = [
 ];
 
 const command = (args) => execFileSync('git', args, { stdio: 'inherit', windowsHide: true });
+const isLfsPointer = path => readFileSync(path).subarray(0, 48).toString('utf8')
+  .startsWith('version https://git-lfs.github.com/spec/v1');
 
 if (process.argv.includes('--list')) {
   console.log(JSON.stringify({ source: `https://github.com/specs-devs/samples/tree/${SNAP_SAMPLES_SHA}/Base%20Template`, paths }, null, 2));
@@ -37,15 +39,19 @@ try {
   command(['-C', dir, 'fetch', '--depth', '1', 'origin', SNAP_SAMPLES_SHA]);
   command(['-C', dir, 'sparse-checkout', 'set', 'Base Template']);
   command(['-C', dir, 'checkout', '--detach', SNAP_SAMPLES_SHA]);
-  command(['-C', dir, 'lfs', 'pull', '--include=Base Template/Packages/*.lspkg,Base Template/Assets/Render/Echopark.hdr']);
 
-  for (const relative of paths) {
-    const source = join(dir, 'Base Template', relative);
+  const sources = paths.map(relative => ({ relative, source: join(dir, 'Base Template', relative) }));
+  for (const { relative, source } of sources) {
     if (!existsSync(source)) throw new Error(`Missing upstream asset: ${relative}`);
-    const prefix = readFileSync(source).subarray(0, 48).toString('utf8');
-    if (prefix.startsWith('version https://git-lfs.github.com/spec/v1')) {
-      throw new Error(`Git LFS pointer not resolved: ${relative}`);
-    }
+  }
+  // A normal checkout already materializes the assets through the LFS smudge filter.
+  if (sources.some(({ source }) => isLfsPointer(source))) {
+    command(['-C', dir, 'lfs', 'pull', '--include=Base Template/Packages/*.lspkg,Base Template/Assets/Render/Echopark.hdr']);
+  }
+  for (const { relative, source } of sources) {
+    if (isLfsPointer(source)) throw new Error(`Git LFS pointer not resolved: ${relative}`);
+  }
+  for (const { relative, source } of sources) {
     const destination = join(lensRoot, relative);
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(source, destination);

@@ -127,13 +127,13 @@ export function listScenariosForModule(moduleId) {
 export function inferScenario(prompt, selectedModule = 'repair') {
   const text = String(prompt ?? '').toLowerCase();
   const rules = [
-    { id: 'tire-change', pattern: /\\b(flat tire|change (a )?tire|spare tire|puncture|tyre|wheel change)\\b/ },
-    { id: 'laundry-sort', pattern: /\\b(laundry|wash clothes|washing machine|sort (my )?(clothes|laundry)|detergent)\\b/ },
-    { id: 'pet-routine', pattern: /\\b(dog care|pet care|feed my dog|dog routine|pet routine|walk my dog)\\b/ },
-    { id: 'document-issue', pattern: /\\b(document (a )?(crack|issue)|wall crack|crack in (the )?(wall|ceiling)|inspect (this|a) (crack|damage))\\b/ },
-    { id: 'bicycle-chain', pattern: /\\b(bicycle|bike) (chain|drivetrain)|slipped chain|chain came off\\b/ },
-    { id: 'kitchen-reset', pattern: /\\b(kitchen reset|reset the kitchen|clean the kitchen|tidy the kitchen|kitchen chores)\\b/ },
-    { id: 'cat-routine', pattern: /\\b(cat care|care for my cat|feed my cat|cat routine)\\b/ }
+    { id: 'tire-change', pattern: /\b(flat tire|change (a )?tire|spare tire|puncture|tyre|wheel change)\b/ },
+    { id: 'laundry-sort', pattern: /\b(laundry|wash clothes|washing machine|sort (my )?(clothes|laundry)|detergent)\b/ },
+    { id: 'pet-routine', pattern: /\b(dog care|pet care|feed my dog|dog routine|pet routine|walk my dog)\b/ },
+    { id: 'document-issue', pattern: /\b(document (a )?(crack|issue)|wall crack|crack in (the )?(wall|ceiling)|inspect (this|a) (crack|damage))\b/ },
+    { id: 'bicycle-chain', pattern: /\b((bicycle|bike) (chain|drivetrain)|slipped chain|chain came off)\b/ },
+    { id: 'kitchen-reset', pattern: /\b(kitchen reset|reset the kitchen|clean the kitchen|tidy the kitchen|kitchen chores)\b/ },
+    { id: 'cat-routine', pattern: /\b(cat care|care for my cat|feed my cat|cat routine)\b/ }
   ];
   const match = rules.find((rule) => rule.pattern.test(text));
   if (match) return getScenario(match.id);
