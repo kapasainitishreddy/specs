@@ -7,6 +7,7 @@
 import { Interactable } from 'InteractionKit.lspkg/Components/Interaction/Interactable/Interactable';
 import { Button } from 'UIKit.lspkg/Scripts/Components/Button/Button';
 import { GuideEngine, getGuidePresentation, type GuidePhase, type GuideEvent, type Step } from './GuideEngine';
+import { answerBikePractice, getPracticeCard, startBikePractice, type BikePractice, type PracticeControl } from './BikePractice';
 import { createTrainingRig } from './TrainingRig';
 import { FieldActivities, type FieldMode } from './FieldActivities';
 import { FieldModesUI, type ModeCard } from './FieldModesUI';
@@ -15,15 +16,27 @@ import { QuietCheckIn } from './QuietCheckIn';
 const REPEAT_PRESS_INTERVAL_SECONDS = 0.75;
 const LOCAL_FIELD_KEY = 'specs-field-guide.activities.v1';
 type FieldScreen = FieldMode | 'menu' | 'quiet' | 'privacy';
-type GuideControl = GuideEvent | 'modes';
+type GuideControl = GuideEvent | PracticeControl | 'modes';
 
 const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
-  choose: ['start', 'modes'],
+  choose: ['start', 'modes', 'practice'],
   guide: ['back', 'confirm', 'next', 'stop'],
   review: ['back', 'next', 'stop'],
   complete: ['reset'],
   stopped: ['reset']
 };
+
+const PRACTICE_BUTTONS: ReadonlyArray<[PracticeControl, string, number, number]> = [
+  ['practice', 'PRACTICE', -18, 13],
+  ['chain', 'CHAIN', -18, 10],
+  ['derailleur', 'DERAILLEUR', -6, 12],
+  ['crank', 'CRANK', 6, 10],
+  ['show-jam', 'NEXT SCENARIO', -12, 16],
+  ['keep-going', 'KEEP GOING', 6, 12],
+  ['stop-for-jam', 'STOP & CHECK', -8, 14],
+  ['replay-practice', 'PRACTICE AGAIN', 0, 18],
+  ['exit-practice', 'EXIT PRACTICE', 19, 13]
+];
 
 const MENU_CARD: ModeCard = {
   title: 'Field Guide',
@@ -67,6 +80,9 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   private markers: Partial<Record<Step['anchor'], SceneObject>> = {};
   private chainRoute: SceneObject | null = null;
   private controls: Partial<Record<GuideControl, SceneObject>> = {};
+  private activeControls: readonly GuideControl[] = [];
+  private lastControlPress = -Infinity;
+  private practice: BikePractice | null = null;
   private feedback = '';
   private screen: FieldScreen = 'menu';
   private panel: FieldModesUI | null = null;
@@ -115,6 +131,9 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     // Keep RESET clear of START so a repeated input cannot select the new button.
     this.bindControl(root, 'reset', 'RESET', -18, 13, this.resetButton, () => this.reset());
     this.bindControl(root, 'modes', 'MORE MODES', 18, 13, undefined, () => this.openModes());
+    for (const [action, label, x, width] of PRACTICE_BUTTONS) {
+      this.bindControl(root, action, label, x, width, undefined, () => this.selectPracticeAction(action));
+    }
     this.updateView();
     this.log('Training station initialized.');
   }
@@ -140,11 +159,10 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     root: SceneObject, event: GuideControl, label: string, x: number, width: number,
     interactable: Interactable | undefined, action: () => void
   ): void {
-    let lastPressAt = -Infinity;
     const activate = () => {
       const now = getTime();
-      if (now - lastPressAt < REPEAT_PRESS_INTERVAL_SECONDS) return;
-      lastPressAt = now;
+      if (!this.activeControls.includes(event) || now - this.lastControlPress < REPEAT_PRESS_INTERVAL_SECONDS) return;
+      this.lastControlPress = now;
       action();
     };
     if (interactable) {
@@ -166,22 +184,35 @@ export class SPECSFieldGuide extends BaseScriptComponent {
 
   private updateView(): void {
     const presentation = getGuidePresentation(this.guide);
-    if (this.titleText) this.titleText.text = presentation.title;
-    if (this.bodyText) this.bodyText.text = presentation.showChainRoute && !this.chainRoute
+    const practice = this.practice ? getPracticeCard(this.practice) : null;
+    const view = practice || presentation;
+    if (this.titleText) this.titleText.text = view.title;
+    if (this.bodyText) this.bodyText.text = !practice && presentation.showChainRoute && !this.chainRoute
       ? 'Locate the rear sprocket and front chainring. On a stable bike, seat the chain with the drivetrain still.'
-      : presentation.body;
-    if (this.footerText) this.footerText.text = presentation.footer;
+      : view.body;
+    if (this.footerText) this.footerText.text = view.footer;
     const state = this.guide.getSnapshot();
     if (this.statusText) {
-      this.statusText.text = this.feedback || `${state.confirmed.length}/${this.guide.steps.length} checks confirmed · Training only`;
+      this.statusText.text = practice
+        ? `${practice.answered}/2 practice checks`
+        : this.feedback || `${state.confirmed.length}/${this.guide.steps.length} checks confirmed · Training only`;
     }
     for (const [part, marker] of Object.entries(this.markers)) {
-      if (marker) marker.enabled = presentation.target === part;
+      if (marker) marker.enabled = view.target === part;
     }
-    if (this.chainRoute) this.chainRoute.enabled = presentation.showChainRoute;
+    if (this.chainRoute) this.chainRoute.enabled = !practice && presentation.showChainRoute;
+    this.activeControls = practice?.controls ?? VISIBLE_CONTROLS[state.phase];
     for (const [event, control] of Object.entries(this.controls)) {
-      if (control) control.enabled = VISIBLE_CONTROLS[state.phase].includes(event as GuideControl);
+      if (control) control.enabled = this.activeControls.includes(event as GuideControl);
     }
+  }
+
+  private selectPracticeAction(action: PracticeControl): void {
+    if (action === 'practice' || action === 'replay-practice') this.practice = startBikePractice();
+    else if (action === 'exit-practice') this.practice = null;
+    else if (this.practice) this.practice = answerBikePractice(this.practice, action);
+    this.log(`PRACTICE: ${action} → ${this.practice?.stage ?? 'welcome'}`);
+    this.updateView();
   }
 
   private openModes(): void {

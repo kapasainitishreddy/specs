@@ -9,12 +9,13 @@ This is a **new native Lens Studio 5.25 project** prepared for the November–De
 - An original, deterministic, five-step stationary bicycle-chain training flow with explicit user confirmation.
 - A lightweight bicycle-drivetrain schematic and five part highlights, built at runtime by the pre-attached controller.
 - Ariadne’s golden thread traces the model’s chain route during the reseating step and clears when the learner moves on, goes back or stops.
+- **Practice** opens two quick challenges on the same rig. Name the highlighted derailleur, then decide when to stop for a simulated chain jam. An incorrect answer gives feedback and a retry. Exit returns to Ariadne’s Thread.
 - Contextual UI Kit buttons for Start Training, Back, Confirm, Next, Stop and Reset. The controller creates these controls itself and accepts individual Inspector overrides.
 - A world-space instruction card, confirmation prompts and progress beside the rig.
 - **More Modes** opens an inspection sample, a three-step laundry guide, a private dog and flower journal, a three-round visual pattern game, a quiet check-in, and a privacy screen. Use **All modes** to switch activities or **Bike lesson** to return to the rig.
 - Quiet offers optional grounding and breathing cues plus a clearly labeled, manually triggered wearable simulation. The Lens receives no live wearable readings, collects no camera or microphone media, and makes no health inference. The journal stores confirmed counts and sample issue categories in local Lens storage.
 - An observation provenance layer that distinguishes user selection from unverified model inference.
-- Thirty-one native Node.js tests for guide behavior, route visibility, provenance, activity state and the quiet check-in. The project also includes a script to restore the official Snap template assets.
+- Native Node.js tests cover guide behavior, route visibility, practice decisions, provenance, activity state and the quiet check-in. The project also includes a script to restore the official Snap template assets.
 
 **Status:** Lens Studio 5.25 compiled Ariadne’s Thread. A SPECS 27 Interactive Preview run verified all five checks, the gold route, review, completion and reset. An earlier run covered the supporting modes. [Preview acceptance record](../devpost/NATIVE_LEAF_TEST_PLAN.md)
 

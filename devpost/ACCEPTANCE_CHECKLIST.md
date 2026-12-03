@@ -22,6 +22,7 @@ Keep the five-step bicycle lesson as the main demo. Include a supporting mode in
 | Mode | What to verify in Preview |
 | --- | --- |
 | Bike | The highlight stays with the relevant part when the viewpoint shifts. Next waits for manual confirmation. The gold thread appears on the authored chain at reseating and clears when that step ends. Back, Stop, review, completion, and Reset behave as shown. |
+| Bike practice | An incorrect part answer leaves the derailleur highlighted and gives a hint. The jam scenario clearly says it is simulated. An unsafe choice keeps the jam open. Stop & Check finishes the challenge. Replay and Exit return to the expected states. |
 | Inspect | The authored training issue is labeled as an example. A person can record and review the finding. |
 | Everyday | The learner can start the authored task, follow the steps, and finish or exit. |
 | Nature | A dog or flower sighting requires manual confirmation. The journal shows category counts, and the clear action behaves as described in the Lens. |

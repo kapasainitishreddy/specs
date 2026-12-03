@@ -142,7 +142,7 @@ export function getGuidePresentation(engine: GuideEngine): {
   if (state.phase === 'choose') return {
     title: 'ARIADNE’S THREAD',
     body: 'Ariadne had a thread. You have a bicycle chain. Follow its route on a virtual practice rig.',
-    footer: 'Pinch START TRAINING. Practice at your own pace.', target: null, canAdvance: false, showChainRoute: false
+    footer: 'Start the five-step lesson or choose PRACTICE for two quick challenges.', target: null, canAdvance: false, showChainRoute: false
   };
   if (state.phase === 'stopped') return {
     title: 'STOPPED — GET HELP', body: state.stoppedReason || 'User stopped the session',
