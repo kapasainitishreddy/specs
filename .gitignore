@@ -5,6 +5,7 @@ dist/
 !.env.example
 .DS_Store
 coverage/
+.specs-home/
 *.log
 
 # Official sample binary dependencies are fetched from pinned upstream via npm run lens:deps

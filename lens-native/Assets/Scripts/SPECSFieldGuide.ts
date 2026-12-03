@@ -11,15 +11,17 @@ import { answerBikePractice, getPracticeCard, startBikePractice, type BikePracti
 import { createTrainingRig } from './TrainingRig';
 import { FieldActivities, type FieldMode } from './FieldActivities';
 import { FieldModesUI, type ModeCard } from './FieldModesUI';
+import { HomeChecklist, type HomeTransport } from './HomeChecklist';
 import { QuietCheckIn } from './QuietCheckIn';
 
 const REPEAT_PRESS_INTERVAL_SECONDS = 0.75;
 const LOCAL_FIELD_KEY = 'specs-field-guide.activities.v1';
-type FieldScreen = FieldMode | 'menu' | 'quiet' | 'privacy';
-type GuideControl = GuideEvent | PracticeControl | 'modes';
+const LOCAL_HOME_KEY = 'specs-field-guide.home.v1';
+type FieldScreen = FieldMode | 'menu' | 'quiet' | 'privacy' | 'home';
+type GuideControl = GuideEvent | PracticeControl | 'modes' | 'home';
 
 const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
-  choose: ['start', 'modes', 'practice'],
+  choose: ['start', 'modes', 'practice', 'home'],
   guide: ['back', 'confirm', 'next', 'stop'],
   review: ['back', 'next', 'stop'],
   complete: ['reset'],
@@ -27,7 +29,7 @@ const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
 };
 
 const PRACTICE_BUTTONS: ReadonlyArray<[PracticeControl, string, number, number]> = [
-  ['practice', 'PRACTICE', -18, 13],
+  ['practice', 'PRACTICE', -23, 11],
   ['chain', 'CHAIN', -18, 10],
   ['derailleur', 'DERAILLEUR', -6, 12],
   ['crank', 'CRANK', 6, 10],
@@ -73,6 +75,7 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   @input @allowUndefined crankMarker: SceneObject | undefined;
   @input @allowUndefined wheelMarker: SceneObject | undefined;
   @input enableLogs: boolean = true;
+  @input homePairLink: string = '';
 
   private guide: GuideEngine = new GuideEngine();
   private unsubscribe: Array<() => void> = [];
@@ -87,6 +90,7 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   private screen: FieldScreen = 'menu';
   private panel: FieldModesUI | null = null;
   private activities: FieldActivities | null = null;
+  private home: HomeChecklist | null = null;
   private readonly quiet = new QuietCheckIn();
   private readingFont!: Font;
 
@@ -123,18 +127,25 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     this.statusText = this.statusText || this.createText(root, 'Progress and feedback', new vec3(0, -24, 0), 60, 60, 4);
     this.statusText.textFill.color = new vec4(1, 0.85, 0.51, 1);
 
-    this.bindControl(root, 'start', 'START TRAINING', 0, 17, this.startButton, () => this.startManualTarget());
+    this.bindControl(root, 'start', 'START TRAINING', -7, 16, this.startButton, () => this.startManualTarget());
     this.bindControl(root, 'back', 'BACK', -18, 10, this.backButton, () => this.back());
     this.bindControl(root, 'confirm', 'CONFIRM', -6, 11, this.confirmButton, () => this.confirm());
     this.bindControl(root, 'next', 'NEXT', 6, 10, this.nextButton, () => this.advance());
     this.bindControl(root, 'stop', 'STOP', 18, 10, this.stopButton, () => this.stop());
     // Keep RESET clear of START so a repeated input cannot select the new button.
     this.bindControl(root, 'reset', 'RESET', -18, 13, this.resetButton, () => this.reset());
-    this.bindControl(root, 'modes', 'MORE MODES', 18, 13, undefined, () => this.openModes());
+    this.bindControl(root, 'modes', 'MORE MODES', 9, 13, undefined, () => this.openModes());
+    this.bindControl(root, 'home', 'HOME', 23, 10, undefined, () => this.openHome());
     for (const [action, label, x, width] of PRACTICE_BUTTONS) {
       this.bindControl(root, action, label, x, width, undefined, () => this.selectPracticeAction(action));
     }
     this.updateView();
+    const clock = this.createEvent('DelayedCallbackEvent');
+    clock.bind(() => {
+      if (this.screen === 'home') this.renderMode();
+      clock.reset(15);
+    });
+    clock.reset(15);
     this.log('Training station initialized.');
   }
 
@@ -229,8 +240,64 @@ export class SPECSFieldGuide extends BaseScriptComponent {
     this.log('MODES: OPEN');
   }
 
+  private openHome(): void {
+    if (!this.panel) this.panel = new FieldModesUI(this.getSceneObject(), this.readingFont, id => this.selectModeAction(id));
+    if (!this.home) {
+      let saved: string | undefined;
+      try { saved = global.persistentStorageSystem.store.getString(LOCAL_HOME_KEY); }
+      catch { this.log('Home checklist storage unavailable.'); }
+      this.home = new HomeChecklist(saved, value => global.persistentStorageSystem.store.putString(LOCAL_HOME_KEY, value), this.sharedHome());
+    }
+    this.screen = 'home';
+    if (this.demoRoot) this.demoRoot.enabled = false;
+    const open = this.home.open();
+    this.panel.open(this.home.card(Date.now()), { id: 'home-back', label: 'Back' });
+    void open.then(() => { if (this.screen === 'home') this.renderMode(); });
+    this.log('HOME: OPEN');
+  }
+
+  private sharedHome(): HomeTransport | undefined {
+    const value = this.homePairLink?.trim() || '';
+    const link = /^(https:\/\/[a-z\d.-]+(?::\d+)?)\/home\.html#home=([a-f0-9]{48})$/i.exec(value);
+    if (!link) {
+      if (value) this.log('Home pairing requires a private HTTPS checklist link.');
+      return;
+    }
+    const [, origin, key] = link;
+    return async action => {
+      const internet = require('LensStudio:InternetModule') as InternetModule;
+      const response = await internet.fetch(`${origin}/api/household`, {
+        method: action ? 'PATCH' : 'GET',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        ...(action ? { body: JSON.stringify(action) } : {})
+      });
+      if (response.status !== 200) throw new Error('The private checklist could not be reached or updated.');
+      return await response.json() as { home?: unknown };
+    };
+  }
+
   private selectModeAction(id: string): void {
-    if (!this.panel || !this.activities) return;
+    if (!this.panel) return;
+    if (this.screen === 'home') {
+      if (!this.home) return;
+      if (id === 'home-back') {
+        if (!this.home.back()) {
+          this.panel.hide();
+          this.screen = 'menu';
+          if (this.demoRoot) this.demoRoot.enabled = true;
+          return;
+        }
+        this.renderMode();
+      } else {
+        const selection = this.home.choose(id, Date.now());
+        this.log(`HOME: ${id}`);
+        this.renderMode();
+        void selection.then(() => { if (this.screen === 'home') this.renderMode(); });
+      }
+      return;
+    }
+    if (!this.activities) return;
     if (id === 'bike') {
       this.panel.hide();
       if (this.demoRoot) this.demoRoot.enabled = true;
@@ -241,10 +308,11 @@ export class SPECSFieldGuide extends BaseScriptComponent {
       this.screen = 'menu';
     } else if (this.screen === 'menu') {
       if (!MENU_CARD.choices.some(choice => choice.id === id)) return;
-      this.screen = id as FieldScreen;
-      if (this.screen === 'quiet') this.quiet.open();
-      else if (this.screen !== 'privacy' && this.screen !== 'menu') this.activities.open(this.screen);
-      this.log(`MODE: ${this.screen}`);
+      const mode = id as FieldMode | 'quiet' | 'privacy';
+      this.screen = mode;
+      if (mode === 'quiet') this.quiet.open();
+      else if (mode !== 'privacy') this.activities.open(mode);
+      this.log(`MODE: ${mode}`);
     } else if (this.screen === 'quiet') {
       this.quiet.choose(id, getTime());
     } else if (this.screen !== 'privacy') {
@@ -261,7 +329,13 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   }
 
   private renderMode(): void {
-    if (!this.panel || !this.activities) return;
+    if (!this.panel) return;
+    if (this.screen === 'home') {
+      if (!this.home) return;
+      this.panel.show(this.home.card(Date.now()), { id: 'home-back', label: 'Back' });
+      return;
+    }
+    if (!this.activities) return;
     if (this.screen === 'menu') {
       this.panel.show(MENU_CARD, { id: 'bike', label: 'Bike lesson' });
       return;

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7ef">
+  <meta name="description" content="Keep track of groceries, laundry timers, and the last place you put your glasses.">
+  <link rel="manifest" href="/home.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/home.css">
+  <title>SPECS Home</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to checklist</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="/home.html">SPECS Home</a>
+      <nav aria-label="Home sections">
+        <a href="#groceries">Groceries</a>
+        <a href="#laundry">Laundry</a>
+        <a href="#places">Saved places</a>
+      </nav>
+      <button class="secondary" id="pair-button" type="button">Pair devices</button>
+    </div>
+  </header>
+  <main class="frame" id="main">
+    <div class="intro">
+      <h1>Home checklist</h1>
+      <p>Restock the kitchen, finish laundry, and find what you set down.</p>
+    </div>
+    <div class="status" id="home-status" role="status" aria-live="polite" hidden></div>
+    <div class="home-grid">
+      <section class="panel groceries" id="groceries" aria-labelledby="groceries-title">
+        <h2 id="groceries-title">Groceries</h2>
+        <form class="form-row grocery-form" id="grocery-form">
+          <label>Item<input name="name" placeholder="e.g. Eggs" required maxlength="48"></label>
+          <label>Add to<select name="status"><option value="needed">To buy</option><option value="stocked">Stocked</option></select></label>
+          <button type="submit">Add item</button>
+        </form>
+        <div class="filters" role="group" aria-label="Grocery status">
+          <button type="button" data-filter="needed" aria-pressed="true">To buy <span id="count-needed"></span></button>
+          <button type="button" data-filter="bought" aria-pressed="false">Bought <span id="count-bought"></span></button>
+          <button type="button" data-filter="stocked" aria-pressed="false">Stocked <span id="count-stocked"></span></button>
+        </div>
+        <ul class="records" id="grocery-list" aria-label="Groceries"></ul>
+        <p id="grocery-empty" class="empty" hidden></p>
+      </section>
+      <div class="right-column">
+        <section class="panel" id="laundry" aria-labelledby="laundry-title">
+          <h2 id="laundry-title">Laundry</h2>
+          <form class="form-row laundry-form" id="laundry-form">
+            <label>Machine<select name="appliance"><option value="washer">Washer</option><option value="dryer">Dryer</option></select></label>
+            <label>Minutes<input type="number" name="minutes" min="1" max="360" step="1" value="45" required></label>
+            <button type="submit">Start timer</button>
+          </form>
+          <ul class="records" id="laundry-list" aria-label="Active laundry timers"></ul>
+          <p id="laundry-empty" class="empty" hidden>No active laundry timers.</p>
+          <div class="reminder-meta">
+            <p class="hint">Use <strong>Add to calendar</strong> for an alert outside this page.</p>
+            <button class="text-button" id="allow-reminders" type="button" hidden>Enable browser alerts</button>
+          </div>
+        </section>
+        <section class="panel" id="places" aria-labelledby="places-title">
+          <h2 id="places-title">Saved places</h2>
+          <ul class="records place-records" id="place-list" aria-label="Saved item locations"></ul>
+          <p id="place-empty" class="empty" hidden>No places saved yet.</p>
+          <form class="form-row place-form" id="place-form">
+            <label>Item<input name="name" value="SPECS glasses" required maxlength="48"></label>
+            <label>Last place<input name="where" placeholder="e.g. Kitchen counter" required maxlength="96"></label>
+            <button type="submit">Save place</button>
+          </form>
+          <p class="hint">Each place is the note you saved at that time.</p>
+        </section>
+      </div>
+    </div>
+    <footer class="page-footer"><span id="storage-note">Saved on this browser.</span><a href="/index.html">SPECS Field Assistant</a></footer>
+  </main>
+  <dialog id="pair-dialog" aria-labelledby="pair-title">
+    <div class="dialog-head">
+      <h2 id="pair-title">Pair devices</h2>
+      <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+    </div>
+    <p id="pair-help">Pairing copies this checklist to the SPECS server you opened. Anyone with its private link can read and edit it.</p>
+    <p id="pair-status" role="status"></p>
+    <div class="pair-actions">
+      <button id="create-pair" type="button">Create private link</button>
+      <button id="disconnect-pair" class="secondary" type="button" hidden>Disconnect this browser</button>
+      <button id="remove-shared" class="text-button" type="button" hidden>Remove shared copy</button>
+    </div>
+    <div id="pair-link-box" hidden>
+      <label for="pair-link">Private link</label>
+      <div class="link-row">
+        <input id="pair-link" type="text" readonly spellcheck="false">
+        <button class="secondary" id="copy-link" type="button">Copy</button>
+      </div>
+      <p class="hint">Open this link on your other device using the same SPECS server.</p>
+    </div>
+  </dialog>
+  <noscript><p class="frame">Enable JavaScript to use the home checklist.</p></noscript>
+  <script type="module" src="/src/home.js"></script>
+</body>
+</html>

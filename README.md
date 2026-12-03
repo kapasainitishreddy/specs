@@ -50,6 +50,22 @@ See [winner-inspired implementation notes](docs/INSPIRATION_AND_COMPETITIVE_LESS
 
 **SPECS Field Guide · Ariadne’s Thread** is the native hackathon entry. Beginners rehearse five bicycle-chain checks on a virtual drivetrain. A gold thread traces the model’s chain route during the reseating step. Two optional challenges let them identify the rear derailleur and decide how to respond to a simulated jam. [Lens Studio project](lens-native/SPECSFieldGuide.esproj) · [Submission checklist](devpost/ACCEPTANCE_CHECKLIST.md)
 
+## SPECS Home
+
+Open **Home checklist** in the browser assistant or visit `/home.html`. Groceries move from **To buy** to **Bought** to **Stocked**. Washer and dryer timers keep their deadlines after reload and export calendar alarms. **Saved places** remembers the text you enter and when you saved it.
+
+The browser keeps the checklist locally until you choose **Pair devices**. Pairing stores a shared copy on your SPECS server and gives you a private editing link. Open that link on the phone to see the same groceries, timers and saved places. Ordinary browser alerts need the page running. To get an alert outside the app, import the timer's calendar download into a calendar with alerts enabled.
+
+For access from a phone on the same Wi-Fi, build the app and start a Home-only server on the laptop. This mode leaves the AI adapter disabled. Open the laptop's Wi-Fi address on the phone and generate the pairing link from that address so it works on both devices.
+
+```powershell
+npm run build
+$env:SPECS_HOST = '0.0.0.0'
+npm start -- --home-only
+```
+
+The Home server listens on port 4173 by default. Keep a pairing link private. Use a trusted local network for the HTTP development server and an HTTPS origin for Lens pairing. Shared records stay in the server's ignored `.specs-home` directory unless `SPECS_HOME_DATA_DIR` points elsewhere.
+
 ## Important truth-in-labeling
 
 This is a working browser prototype and shared product foundation—not a finished AR Lens, smart-glasses app or production AI system. Sign-language translation, automatic object recognition, live vehicle diagnostics, veterinary diagnosis, structural certification and calibrated flood/physics simulation are not claimed.

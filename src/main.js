@@ -80,6 +80,7 @@ function renderTopbar() {
   return `<header class="topbar">
     <div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><b>${escapeHtml(getModule(state.activeModule).label)}</b></div>
     <div class="topbar-actions">
+      <a class="topbar-button" href="/home.html">Home checklist</a>
       <span class="model-status"><span class="status-dot"></span><span>Local guided mode</span></span>
       <button class="icon-button ${state.largeText ? 'selected' : ''}" data-action="toggle-large-text" aria-label="Toggle larger text" title="Larger text">Aa</button>
       <button class="topbar-button" data-action="toggle-history">${icon('check')} <span>My sessions</span></button>

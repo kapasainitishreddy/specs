@@ -10,6 +10,7 @@ This is a **new native Lens Studio 5.25 project** prepared for the November–De
 - A lightweight bicycle-drivetrain schematic and five part highlights, built at runtime by the pre-attached controller.
 - Ariadne’s golden thread traces the model’s chain route during the reseating step and clears when the learner moves on, goes back or stops.
 - **Practice** opens two quick challenges on the same rig. Name the highlighted derailleur, then decide when to stop for a simulated chain jam. An incorrect answer gives feedback and a retry. Exit returns to Ariadne’s Thread.
+- **Home** opens kitchen presets, washer and dryer timers, and a last-saved spot for the glasses. Use the phone companion to type custom groceries, set precise durations or export a calendar alert.
 - Contextual UI Kit buttons for Start Training, Back, Confirm, Next, Stop and Reset. The controller creates these controls itself and accepts individual Inspector overrides.
 - A world-space instruction card, confirmation prompts and progress beside the rig.
 - **More Modes** opens an inspection sample, a three-step laundry guide, a private dog and flower journal, a three-round visual pattern game, a quiet check-in, and a privacy screen. Use **All modes** to switch activities or **Bike lesson** to return to the rig.
@@ -45,6 +46,10 @@ Open `lens-native/SPECSFieldGuide.esproj` in Lens Studio and start Interactive P
 Do not run `npm run lens:deps` in an offline environment: it needs public GitHub and Git LFS connectivity. The script fails clearly if Git LFS binaries cannot be resolved. The original Snap binary assets stay untracked in this repo.
 
 The portable project compiled and initialized in SPECS 27 Interactive Preview from a clean export after restoring the Snap assets. Allow Lens Studio time to import and compile the packages on first open. For MCP-driven pinches, Lens Studio can install its own inspection and interaction helpers. If those tools report a missing `Leaf.lspkg`, install **Leaf 4.0.0** through Lens Studio’s Asset Library and let the editor finish compiling before retrying.
+
+### Pair Home with the phone companion
+
+**Home** saves on the Lens by default. To share its actions with the browser and phone, serve SPECS Home at a trusted HTTPS origin, open **Pair devices**, and copy its private link. In your local Lens Studio copy, set the controller's **Home Pair Link** input to that link. Keep the token out of Git. Open Home and choose **Sync** to refresh remote edits. A saved spot is a manual note with a timestamp. [Snap Internet access documentation](https://docs.lensstudio.com/develop/capabilities/cloud-networking-and-storage/networking/internet-access)
 
 ## Official organizer workflow still required
 
