@@ -48,7 +48,7 @@ See [winner-inspired implementation notes](docs/INSPIRATION_AND_COMPETITIVE_LESS
 
 ## Learn AR with SPECS
 
-**SPECS Field Guide** is the separate native hackathon entry: a five-step bicycle-chain training Lens with instructions next to the relevant part. The [Lens Studio project](lens-native/SPECSFieldGuide.esproj) contains the native foundation. See the [submission checklist](devpost/ACCEPTANCE_CHECKLIST.md) for setup, build status, and the evidence still needed.
+**SPECS Field Guide · Ariadne’s Thread** is the native hackathon entry. Beginners rehearse five bicycle-chain checks on a virtual drivetrain. A gold thread traces the model’s chain route during the reseating step. [Lens Studio project](lens-native/SPECSFieldGuide.esproj) · [Submission checklist](devpost/ACCEPTANCE_CHECKLIST.md)
 
 ## Important truth-in-labeling
 
@@ -60,6 +60,6 @@ MIT. See [LICENSE](LICENSE).
 
 ## Native SPECS Lens Studio project — development branch
 
-The new `lens-native/` project is based on the official Snap 5.25 Base Template and adds a scripted Field Guide with 20 independently tested state/provenance cases. Its source, attribution, and CLAD setup are on the [native Lens feature branch](https://github.com/kapasainitishreddy/specs/tree/feat/specs-native-field-guide-20261121/lens-native). `npm run lens:deps` restores official Git LFS assets locally; `npm run test:lens` verifies guide logic on Node 22+.
+The native project uses the official Snap 5.25 Base Template. Run `npm run lens:deps` to restore the pinned Snap assets and `npm run test:all` to run 58 browser and Lens logic tests on Node 22+. [Native setup and attribution](lens-native/README.md)
 
-The local Lens compiled and ran the five-step training flow in Lens Studio 5.25 Interactive Preview. See the [Preview acceptance record](devpost/NATIVE_LEAF_TEST_PLAN.md) for results. The [submission checklist](devpost/ACCEPTANCE_CHECKLIST.md) tracks the approved Devpost plan, clean-checkout verification, and demo video.
+The five-step lesson ran in Lens Studio 5.25 Interactive Preview. The acceptance record includes the chain route screenshots. The submission checklist tracks the pending planning brief, judge access and public demo. [Preview acceptance](devpost/NATIVE_LEAF_TEST_PLAN.md) · [Hackathon research](devpost/HACKATHON_RESEARCH.md)

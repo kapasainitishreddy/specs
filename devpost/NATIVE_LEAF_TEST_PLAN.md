@@ -15,6 +15,10 @@ Lens Studio 5.25.0.26111423 compiled the revision and initialized the training s
 
 The test suite passed 58 tests across the browser and native logic. Automated tests cover route clearing on Back and Stop. The optional second Preview run timed out before repeating those actions. This run used MCP-simulated input. A standalone LEAF scenario remains pending.
 
+### Clean project check
+
+A clean export of the Git index restored all five pinned Snap assets via `npm run lens:deps`. The 58 tests, syntax check and browser build passed from that export. Lens Studio MCP confirmed the exact clean project path and the SPECS 27 Interactive Preview target. Native compilation succeeded and Preview 1 logged that the training station initialized. The clean project check covered startup. The lesson walkthrough above used the development copy.
+
 ## Readability update
 
 Lens Studio compiled and saved the typography update. In SPECS 27 Interactive Preview, the welcome and Quiet text used Atkinson Hyperlegible Next, and the mode panel appeared 115 cm ahead. All mode controls were visible. The Play screen kept its shape glyphs, and a correct match advanced to round 2. The translucent buttons can still pick up detail from busy backgrounds. Wearer comfort and visibility on physical SPECS remain untested.

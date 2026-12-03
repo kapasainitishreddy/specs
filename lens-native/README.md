@@ -43,7 +43,7 @@ Open `lens-native/SPECSFieldGuide.esproj` in Lens Studio and start Interactive P
 
 Do not run `npm run lens:deps` in an offline environment: it needs public GitHub and Git LFS connectivity. The script fails clearly if Git LFS binaries cannot be resolved. The original Snap binary assets stay untracked in this repo.
 
-The local Preview test used the Lens Studio MCP inspection and interaction helpers. Lens Studio installed those helpers during the first tool calls. If their scripts report a missing `Leaf.lspkg`, install **Leaf 4.0.0** through Lens Studio's Asset Library and let the editor finish compiling before retrying. Asset Library also brought in **Bitmoji 3D 10.0.1** on the tested installation. A clean-checkout run is pending.
+The portable project compiled and initialized in SPECS 27 Interactive Preview from a clean export after restoring the Snap assets. Allow Lens Studio time to import and compile the packages on first open. For MCP-driven pinches, Lens Studio can install its own inspection and interaction helpers. If those tools report a missing `Leaf.lspkg`, install **Leaf 4.0.0** through Lens Studio’s Asset Library and let the editor finish compiling before retrying.
 
 ## Official organizer workflow still required
 

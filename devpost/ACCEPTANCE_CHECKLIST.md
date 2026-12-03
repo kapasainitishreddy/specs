@@ -11,7 +11,8 @@
 - [x] Compiled Ariadne’s Thread in Lens Studio and played all five checks through review and completion using simulated pinches. Verified the gold route appears at reseating and clears when leaving the step.
 - [ ] Run Devpost’s `plan-lens` interview from the `lens-native/` project folder with Lens Studio, the MCP connection, and CLAD available. Review and approve the generated brief, then include it at repository-root `devpost/design-brief.md`. [Organizer setup guide](https://learn-specs.devpost.com/resources) · [Official planning skill](https://github.com/challengepost/learn-specs/blob/main/skills/plan-lens/SKILL.md)
 - [ ] Use CLAD through the Lens Studio MCP to finish and save the submission revision from the approved brief. [Build handoff](../lens-native/CLAD_HANDOFF.md)
-- [ ] Open the submission revision on a clean checkout after restoring the pinned Snap assets with `npm run lens:deps`. Confirm the required packages, editor version, and run instructions.
+- [x] Restored the pinned Snap assets into a clean export of the Git revision with `npm run lens:deps`. All 58 tests, the syntax check and the browser build passed there.
+- [x] Opened the clean export in Lens Studio 5.25, confirmed the SPECS 27 Interactive Preview target, and observed the Field Guide initialize after native compilation.
 - [ ] Rerun the [bicycle acceptance cases](NATIVE_LEAF_TEST_PLAN.md) on the submission revision. Record the Preview and LEAF results separately.
 
 ## Preview checks for the expanded Lens
@@ -40,7 +41,8 @@ Wearable integration, live camera or AI recognition, and medical inference are o
 ## Before submitting
 
 - [ ] Disclose the Snap Base Template, official packages, and any other pre-existing code or assets used by the Lens. The browser prototype is a separate project. [Native project provenance](../lens-native/README.md)
-- [ ] Check that the repository link resolves for judges and that local editor MCP configuration and tokens are excluded.
+- [x] The GitHub revision excludes local editor MCP configuration and test helper packages.
+- [ ] Grant judges access to the private GitHub repository as specified in the rules and verify their access path.
 - [ ] Open the public video while signed out. Check that controls and source labels are readable, the complete bicycle flow is visible, and each claim matches the recorded behavior.
 - [ ] Enter the English description, repository URL, and video URL in Devpost and submit before the deadline. [Devpost event page](https://learn-specs.devpost.com/)
 
