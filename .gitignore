@@ -11,4 +11,8 @@ coverage/
 lens-native/Packages/*.lspkg
 lens-native/Assets/Render/Echopark.hdr
 lens-native/.mcp.json
+lens-native/.codex/config.toml
+lens-native/.cursor/mcp.json
+lens-native/.vscode/mcp.json
+lens-native/.agents/skills/plan-lens/
 lens-native/.virtual-scene.json

@@ -10,7 +10,8 @@ Build a single spatial learning moment: a user practices reseating a **slipped b
 
 - `SPECSFieldGuide.esproj`: template-based Snap SPECS Lens project.
 - `Assets/Scene.scene`: original base scene plus controller SceneObject.
-- `Assets/Scripts/SPECSFieldGuide.ts`: InteractionKit event bridge, fallback text, anchor marker toggles, public methods for LEAF.
+- `Assets/Scripts/SPECSFieldGuide.ts`: UI Kit controls, instruction card, progress, and public methods for LEAF.
+- `Assets/Scripts/TrainingRig.ts`: procedural drivetrain schematic and part highlights.
 - `Assets/Scripts/GuideEngine.ts`: deterministic state transitions and five authored steps.
 - `Assets/Scripts/ObservationBoundary.ts`: provenance type boundary.
 
@@ -18,11 +19,11 @@ Build a single spatial learning moment: a user practices reseating a **slipped b
 
 Read `devpost/design-brief.md` **after** the user-led plan-lens skill writes and approves it. Preserve that brief's decisions if they differ from defaults below. Build in the existing Lens Studio project; use the Lens Studio MCP and CLAD tools for all scene edits and Preview verification.
 
-1. Place a simple *original* bike chain + rear sprocket training model about 1.0–1.5 m in front of the viewer and slightly below eye level. Do not claim to recognize a real bicycle.
-2. Put one short instruction card near the relevant model part rather than an oversized flat screen in front of the face.
-3. Use large, distinct SIK Interactable buttons labeled START, CONFIRM, NEXT, BACK, STOP, RESET. Support Preview mouse interaction as well as standard pinch. Avoid custom two-hand or velocity gestures.
-4. Wire each SIK Interactable to the matching `SPECSFieldGuide` @input on the pre-attached controller component. Wire five optional marker SceneObjects (wheel, chain, derailleur, sprocket, crank). Assign Text components as needed, otherwise keep the fallback.
-5. Ensure `onInteractorTriggerStart` calls only one action per trigger, reset is idempotent, and STOP always returns to a safe message.
+1. Open the existing training station in Interactive Preview and verify that its drivetrain and yellow part highlights render.
+2. Refine the card and rig placement around the relevant part. Start with the authored distance of 1.35 m and check legibility while moving the Preview camera.
+3. Check the existing Start Training, Confirm, Next, Back, Stop, and Reset UI Kit buttons with Preview mouse input and standard pinch simulation.
+4. Keep the generated controls and part highlights unless the approved brief calls for authored scene objects. Use existing Inspector overrides for any replacements.
+5. Verify one action per press, repeatable Reset, and a clear halt state after Stop.
 6. Give visual feedback: current highlighted part, step number, action label, confirmation status, and a clear warning when a step must not proceed.
 7. Implement a readable neutral UI state before START and hide unrelated guidance until the step needs it. Never record/identify people or take a photo without opt-in.
 8. Use CLAD + Lens Studio MCP to compile, open the Preview, run LEAF tests, inspect failures and fix actual faults. Do not represent the browser prototype as the native Preview.

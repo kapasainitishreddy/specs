@@ -33,7 +33,7 @@ export const CHAIN_STEPS: ReadonlyArray<Step> = [
   },
   {
     id: 'reseat', label: 'Reseat the chain', anchor: 'sprocket',
-    instruction: 'Guide the chain onto the sprocket and chainring while everything remains stationary. Move the crank by hand only if fingers are clear.',
+    instruction: 'Trace the gold route from the rear sprocket to the front chainring. On a stable bike, seat the chain with the drivetrain still.',
     verification: 'The chain is seated on the teeth without binding.',
     stopIf: 'Stop if the chain does not align or becomes stuck.'
   },
@@ -135,25 +135,27 @@ export class GuideEngine {
   }
 }
 
-export function getGuidePresentation(engine: GuideEngine): { title: string; body: string; footer: string; target: string | null; canAdvance: boolean } {
+export function getGuidePresentation(engine: GuideEngine): {
+  title: string; body: string; footer: string; target: Step['anchor'] | null; canAdvance: boolean; showChainRoute: boolean;
+} {
   const state = engine.getSnapshot();
   if (state.phase === 'choose') return {
-    title: 'SPECS / FIELD GUIDE',
-    body: 'Choose the training bicycle. This Lens does NOT automatically recognize objects.',
-    footer: 'Pinch START to begin a stationary-bicycle lesson.', target: null, canAdvance: false
+    title: 'ARIADNE’S THREAD',
+    body: 'Ariadne had a thread. You have a bicycle chain. Follow its route on a virtual practice rig.',
+    footer: 'Pinch START TRAINING. Practice at your own pace.', target: null, canAdvance: false, showChainRoute: false
   };
   if (state.phase === 'stopped') return {
     title: 'STOPPED — GET HELP', body: state.stoppedReason || 'User stopped the session',
-    footer: 'Inspect the situation. RESET only when safe.', target: null, canAdvance: false
+    footer: 'Inspect the situation. RESET only when safe.', target: null, canAdvance: false, showChainRoute: false
   };
   if (state.phase === 'complete') return {
-    title: 'TRAINING COMPLETE', body: 'You confirmed the checklist. This is not independent verification that the bicycle is safe.',
-    footer: 'Choose RESET for a new practice session.', target: null, canAdvance: false
+    title: 'TRAINING COMPLETE', body: 'Five checks, zero Minotaurs. You confirmed the training checklist.',
+    footer: 'Practice result only. For a real bike, follow its manual or ask a mechanic.', target: null, canAdvance: false, showChainRoute: false
   };
   const step = engine.steps[state.stepIndex];
   if (state.phase === 'review') return {
     title: 'REVIEW BEFORE RIDING', body: step.verification + ' Follow the manual and get a mechanic if anything is uncertain.',
-    footer: 'Pinch NEXT only if you personally checked all steps.', target: step.anchor, canAdvance: true
+    footer: 'Pinch NEXT only if you personally checked all steps.', target: step.anchor, canAdvance: true, showChainRoute: false
   };
   return {
     title: `${state.stepIndex + 1}/${engine.steps.length} · ${step.label}`,
@@ -161,6 +163,6 @@ export function getGuidePresentation(engine: GuideEngine): { title: string; body
     footer: state.confirmed.includes(state.stepIndex)
       ? 'Confirmed by you · pinch NEXT to continue.'
       : `Stop condition: ${step.stopIf} Pinch CONFIRM after checking: ${step.verification}`,
-    target: step.anchor, canAdvance: state.confirmed.includes(state.stepIndex)
+    target: step.anchor, canAdvance: state.confirmed.includes(state.stepIndex), showChainRoute: step.id === 'reseat'
   };
 }

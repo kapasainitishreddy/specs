@@ -11,7 +11,8 @@ const start = () => {
 test('guide starts in choose and does not claim recognition', () => {
   const e = new GuideEngine();
   assert.equal(e.getSnapshot().phase, 'choose');
-  assert.match(getGuidePresentation(e).body, /does NOT automatically recognize/);
+  assert.match(getGuidePresentation(e).body, /virtual practice rig/);
+  assert.equal(getGuidePresentation(e).showChainRoute, false);
 });
 test('only explicit known target starts training', () => {
   const e = new GuideEngine();
@@ -96,4 +97,25 @@ test('confirmation record does not include photos or transcripts', () => {
   e.transition('confirm');
   const snap = e.getSnapshot();
   assert.deepEqual(Object.keys(snap).sort(), ['confirmed','phase','stepIndex','stoppedReason','target','updatedAt']);
+});
+
+test('the thread appears at reseating and clears on advance, back, stop and reset', () => {
+  const e = start();
+  for (let i = 0; i < 3; i++) {
+    assert.equal(getGuidePresentation(e).showChainRoute, false);
+    e.transition('confirm'); e.transition('next');
+  }
+  assert.equal(getGuidePresentation(e).showChainRoute, true);
+  assert.equal(getGuidePresentation(e).target, 'sprocket');
+  e.transition('confirm'); e.transition('next');
+  assert.equal(getGuidePresentation(e).showChainRoute, false);
+  e.transition('back');
+  assert.equal(getGuidePresentation(e).showChainRoute, true);
+  e.transition('back');
+  assert.equal(getGuidePresentation(e).showChainRoute, false);
+  e.transition('confirm'); e.transition('next');
+  e.transition('stop');
+  assert.equal(getGuidePresentation(e).showChainRoute, false);
+  e.transition('reset');
+  assert.equal(getGuidePresentation(e).showChainRoute, false);
 });

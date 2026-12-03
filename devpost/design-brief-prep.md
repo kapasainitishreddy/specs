@@ -6,13 +6,13 @@ This preparatory document preserves the user's already-stated product decisions 
 
 ## Core idea
 
-SPECS is a broad real-world assistant, but this hackathon submission focuses on one spatial moment: guiding a person through a **stationary bicycle-chain repair training scenario** using a model and human-confirmed, safety-first steps.
+SPECS Field Guide helps a beginner learn the layout of a bicycle drivetrain and rehearse five checks for a slipped chain. The learner asked for practical tasks, a myth-inspired story, clear typography and an experience they can demo without owning glasses.
 
 The wider product has six modules (Communicate, Repair, Everyday, Companion, Inspect, Learn); this project is a focused demonstration of Repair. Object-first selection and evidence-based confirmation are inspired by lessons from the Meta winners ControlAnything and Punchwalk, but no winner source code is copied.
 
 ## Spatial moment
 
-A bike-chain/sprocket training prop sits at reachable display scale approximately 1.0–1.5 meters ahead, slightly below eye level. One compact card appears near the relevant component. Highlighted components change for each step. The user keeps their hands available; content clears when dismissed or stopped.
+A virtual bike drivetrain sits about 1.35 meters ahead and slightly below eye level (default). At the reseating step, Ariadne’s gold thread draws the route along the chain, between the rear sprocket and front chainring. One compact card sits beside the model. The route clears when the step ends. The virtual trainer works entirely in Preview.
 
 ## Interaction
 
@@ -22,16 +22,14 @@ The user pinches START, CONFIRM, NEXT, BACK, STOP or RESET on large SIK Interact
 
 1. START begins a guided five-step sequence.
 2. NEXT refuses to advance before the user taps CONFIRM.
-3. Each step highlights the correct training part and shows one short instruction.
+3. Each step highlights the correct training part and shows one short instruction. Step four alone shows the gold chain route.
 4. STOP blocks progression and displays a safety message; RESET restores neutral state.
 5. Finishing all five confirmations reaches a clear review and completion state.
 
 ## Risks and scope decisions to confirm in the official interview
 
-- Final choice of model scale, visual style and exact location relative to the wearer.
-- Whether the experience should be strictly a mechanical training prop or an overlay on a real bicycle, using a clearly labeled manual stand-in in Preview.
-- Preferred feedback (visual only vs optional sound), reading size and interaction accessibility.
-- Whether the main winning moment should remain the bicycle-chain tutorial or move to a different confirmed SPECS scenario.
+- The user can refine the moment they want a first-time rider to remember. The current prototype uses a brief gold cue on a virtual practice rig (default).
+- Comfortable reading distance, brightness and pinch ergonomics on physical SPECS remain untested. Preview gives the learner a simulated hand interaction and a way to inspect spatial placement.
 
 ## After the learner-led official skill
 

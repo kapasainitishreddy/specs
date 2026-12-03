@@ -10,9 +10,9 @@ Long-term capability areas: Communicate, Repair, Everyday, Companion, Inspect, a
 
 **Working title:** SPECS Field Guide
 
-**Proposed Lens slice:** a spatial, interactive learning experience that lets a user manipulate a small town's rainfall, drainage and flood barrier, then see a clearly labeled illustrative water-level change. RIPPLE is the first scenario; ECHOCASE and SPECTRA remain connected learning modes in the broader platform.
+**Lens scope:** a five-step bicycle-chain trainer. A user selects a stationary training rig, follows instructions next to the relevant parts, confirms each check, and reviews the completed sequence. The user can stop and reset the training session.
 
-This is a proposed direction, not a completed native Lens or a final category decision. Confirm the organizer's current skill-pack, track and judging requirements before locking the Lens scope.
+These are scope notes for the official plan-lens interview. The skill-generated design brief and the current build status are tracked in the [submission checklist](ACCEPTANCE_CHECKLIST.md).
 
 ## What the browser prototype proves
 

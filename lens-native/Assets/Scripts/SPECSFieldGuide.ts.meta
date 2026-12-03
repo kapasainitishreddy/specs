@@ -18,7 +18,7 @@
   SvgIcon: ""
   SetupScript:
     code: ""
-  Description: "SPECS guided spatial training; requires CLAD SIK button wiring"
+  Description: SPECS bicycle training rig with UI Kit controls and spatial highlights
   VersionMajor: 0
   VersionMinor: 1
   VersionPatch: 0
@@ -29,7 +29,22 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    {}
+    backButton: false
+    bodyText: false
+    chainMarker: false
+    confirmButton: false
+    crankMarker: false
+    derailleurMarker: false
+    enableLogs: false
+    footerText: false
+    nextButton: false
+    resetButton: false
+    sprocketMarker: false
+    startButton: false
+    statusText: false
+    stopButton: false
+    titleText: false
+    wheelMarker: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -39,10 +54,39 @@
   Attachments:
     []
   DefaultScriptInputs:
-    -
-      {}
+    - titleText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      bodyText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      footerText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      statusText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      startButton: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      nextButton: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      confirmButton: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      backButton: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      stopButton: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      resetButton: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
+      chainMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      derailleurMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      sprocketMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      crankMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      wheelMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      enableLogs: true
   ScriptTypes:
     -
       {}
   InputLines:
-    []
+    - // @input Component.Text titleText
+    - // @input Component.Text bodyText
+    - // @input Component.Text footerText
+    - // @input Component.Text statusText
+    - // @input AssignableType_1 startButton
+    - // @input AssignableType_2 nextButton
+    - // @input AssignableType_3 confirmButton
+    - // @input AssignableType_4 backButton
+    - // @input AssignableType_5 stopButton
+    - // @input AssignableType_6 resetButton
+    - // @input SceneObject chainMarker
+    - // @input SceneObject derailleurMarker
+    - // @input SceneObject sprocketMarker
+    - // @input SceneObject crankMarker
+    - // @input SceneObject wheelMarker
+    - // @input bool enableLogs = true

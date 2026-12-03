@@ -1525,6 +1525,67 @@
     - !<own> 46ea93d6-d161-4453-9064-6ac11e1d6523
   Components:
     []
+- !<SceneObject/a21e34b2-72e1-451d-a161-80a5c4011100>
+  PrefabRemaps:
+    []
+  Name: SPECS Field Guide Controller
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> a21e34b2-72e1-451d-a161-80a5c4011101
+- !<ScriptComponent/a21e34b2-72e1-451d-a161-80a5c4011101>
+  PrefabRemaps:
+    []
+  Name: SPECSFieldGuide
+  Enabled: true
+  ScriptAsset: !<reference> a21e34b2-72e1-451d-a161-80a5c4011102
+  ScriptInputsDefault:
+    titleText: true
+    bodyText: true
+    footerText: true
+    statusText: true
+    startButton: true
+    nextButton: true
+    confirmButton: true
+    backButton: true
+    stopButton: true
+    resetButton: true
+    chainMarker: true
+    derailleurMarker: true
+    sprocketMarker: true
+    crankMarker: true
+    wheelMarker: true
+    enableLogs: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      titleText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      bodyText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      footerText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      statusText: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      startButton: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      nextButton: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      confirmButton: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      backButton: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      stopButton: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      resetButton: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
+      chainMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      derailleurMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      sprocketMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      crankMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      wheelMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      enableLogs: true
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/a4b1ce71-4840-4493-bc52-58f3c13933e1>
   PrefabRemaps:
     []
@@ -2395,35 +2456,3 @@
     - !<own> bb75b5ea-8baf-4d8d-bcf8-49bd79873881
   Components:
     []
-
-- !<SceneObject/a21e34b2-72e1-451d-a161-80a5c4011100>
-  PrefabRemaps:
-    []
-  Name: SPECS Field Guide Controller
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> a21e34b2-72e1-451d-a161-80a5c4011101
-- !<ScriptComponent/a21e34b2-72e1-451d-a161-80a5c4011101>
-  PrefabRemaps:
-    []
-  Name: SPECSFieldGuide
-  Enabled: true
-  ScriptAsset: !<reference> a21e34b2-72e1-451d-a161-80a5c4011102
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}

@@ -1,13 +1,46 @@
 /**
  * SPECS Field Guide: native Lens Studio 5.25/SPECS controller.
  *
- * Uses the official InteractionKit package. Attach this component to a scene
- * object and connect the large SIK buttons in Lens Studio/CLAD. If Text inputs
- * are unset, it creates world-placed text as an editable fallback. It cannot
- * detect a bicycle or translate sign language; the start target is manual.
+ * Creates a small training scene with UI Kit buttons. Inspector inputs can
+ * replace individual controls, labels and markers for future scene edits.
  */
 import { Interactable } from 'InteractionKit.lspkg/Components/Interaction/Interactable/Interactable';
-import { GuideEngine, getGuidePresentation } from './GuideEngine';
+import { Button } from 'UIKit.lspkg/Scripts/Components/Button/Button';
+import { GuideEngine, getGuidePresentation, type GuidePhase, type GuideEvent, type Step } from './GuideEngine';
+import { createTrainingRig } from './TrainingRig';
+import { FieldActivities, type FieldMode } from './FieldActivities';
+import { FieldModesUI, type ModeCard } from './FieldModesUI';
+import { QuietCheckIn } from './QuietCheckIn';
+
+const REPEAT_PRESS_INTERVAL_SECONDS = 0.75;
+const LOCAL_FIELD_KEY = 'specs-field-guide.activities.v1';
+type FieldScreen = FieldMode | 'menu' | 'quiet' | 'privacy';
+type GuideControl = GuideEvent | 'modes';
+
+const VISIBLE_CONTROLS: Record<GuidePhase, GuideControl[]> = {
+  choose: ['start', 'modes'],
+  guide: ['back', 'confirm', 'next', 'stop'],
+  review: ['back', 'next', 'stop'],
+  complete: ['reset'],
+  stopped: ['reset']
+};
+
+const MENU_CARD: ModeCard = {
+  title: 'Field Guide',
+  body: 'Practice a task, keep a field journal, or take a quiet moment.',
+  hint: 'Choose a mode.',
+  choices: [
+    { id: 'inspect', label: 'Inspect' }, { id: 'everyday', label: 'Everyday' }, { id: 'nature', label: 'Nature' },
+    { id: 'play', label: 'Play' }, { id: 'quiet', label: 'Quiet' }, { id: 'privacy', label: 'Privacy' }
+  ]
+};
+
+const PRIVACY_CARD: ModeCard = {
+  title: 'Your privacy',
+  body: 'This Lens uses no camera images, microphone audio, location history, or cloud AI.',
+  hint: 'Saved issue categories and sighting counts stay in local Lens storage. Quiet sessions are temporary.',
+  choices: []
+};
 
 @component
 export class SPECSFieldGuide extends BaseScriptComponent {
@@ -30,7 +63,16 @@ export class SPECSFieldGuide extends BaseScriptComponent {
 
   private guide: GuideEngine = new GuideEngine();
   private unsubscribe: Array<() => void> = [];
-  private created: SceneObject[] = [];
+  private demoRoot: SceneObject | null = null;
+  private markers: Partial<Record<Step['anchor'], SceneObject>> = {};
+  private chainRoute: SceneObject | null = null;
+  private controls: Partial<Record<GuideControl, SceneObject>> = {};
+  private feedback = '';
+  private screen: FieldScreen = 'menu';
+  private panel: FieldModesUI | null = null;
+  private activities: FieldActivities | null = null;
+  private readonly quiet = new QuietCheckIn();
+  private readingFont!: Font;
 
   onAwake(): void {
     this.createEvent('OnStartEvent').bind(() => this.initialize());
@@ -38,59 +80,164 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   }
 
   private initialize(): void {
-    this.titleText = this.titleText || this.fallbackText('SPECS Title', 24, 190);
-    this.bodyText = this.bodyText || this.fallbackText('SPECS Guidance', 8, 108);
-    this.footerText = this.footerText || this.fallbackText('SPECS Confirmation', -13, 77);
-    this.statusText = this.statusText || this.fallbackText('SPECS Status', -31, 60);
+    this.readingFont = requireAsset('../Fonts/Atkinson Hyperlegible Next.ttf') as Font;
+    const root = this.createObject(this.getSceneObject(), 'Field Guide training station', new vec3(0, -6, -135));
+    this.demoRoot = root;
+    const heading = this.createText(root, 'Training label', new vec3(-15, 13, 0), 66, 34, 3);
+    heading.text = 'BICYCLE TRAINING RIG';
+    heading.textFill.color = new vec4(0.64, 0.84, 0.9, 1);
 
-    this.bindTrigger(this.startButton, () => this.startManualTarget(), 'START');
-    this.bindTrigger(this.nextButton, () => this.advance(), 'NEXT');
-    this.bindTrigger(this.confirmButton, () => this.confirm(), 'CONFIRM');
-    this.bindTrigger(this.backButton, () => this.back(), 'BACK');
-    this.bindTrigger(this.stopButton, () => this.stop(), 'STOP');
-    this.bindTrigger(this.resetButton, () => this.reset(), 'RESET');
+    const customMarkers = {
+      wheel: this.wheelMarker, chain: this.chainMarker, derailleur: this.derailleurMarker,
+      sprocket: this.sprocketMarker, crank: this.crankMarker
+    };
+    if (Object.values(customMarkers).every(Boolean)) {
+      this.markers = customMarkers;
+    } else {
+      const rig = createTrainingRig(root);
+      this.chainRoute = rig.chainRoute;
+      for (const part of Object.keys(rig.markers) as Step['anchor'][]) {
+        this.markers[part] = customMarkers[part] || rig.markers[part];
+      }
+    }
+
+    this.titleText = this.titleText || this.createText(root, 'Step title', new vec3(17, 12, 0), 94, 30, 5);
+    this.bodyText = this.bodyText || this.createText(root, 'Instruction', new vec3(17, 5, 0), 76, 30, 9);
+    this.footerText = this.footerText || this.createText(root, 'Confirmation', new vec3(17, -5, 0), 66, 30, 10);
+    this.statusText = this.statusText || this.createText(root, 'Progress and feedback', new vec3(0, -24, 0), 60, 60, 4);
+    this.statusText.textFill.color = new vec4(1, 0.85, 0.51, 1);
+
+    this.bindControl(root, 'start', 'START TRAINING', 0, 17, this.startButton, () => this.startManualTarget());
+    this.bindControl(root, 'back', 'BACK', -18, 10, this.backButton, () => this.back());
+    this.bindControl(root, 'confirm', 'CONFIRM', -6, 11, this.confirmButton, () => this.confirm());
+    this.bindControl(root, 'next', 'NEXT', 6, 10, this.nextButton, () => this.advance());
+    this.bindControl(root, 'stop', 'STOP', 18, 10, this.stopButton, () => this.stop());
+    // Keep RESET clear of START so a repeated input cannot select the new button.
+    this.bindControl(root, 'reset', 'RESET', -18, 13, this.resetButton, () => this.reset());
+    this.bindControl(root, 'modes', 'MORE MODES', 18, 13, undefined, () => this.openModes());
     this.updateView();
-    this.log('Native guide initialized; SIK button input wiring is required for preview interaction.');
+    this.log('Training station initialized.');
   }
 
-  private fallbackText(name: string, y: number, size: number): Text {
+  private createObject(parent: SceneObject, name: string, location: vec3): SceneObject {
     const object = global.scene.createSceneObject(name);
-    object.setParent(this.getSceneObject());
-    object.getTransform().setLocalPosition(new vec3(0, y, -130));
-    const text = object.createComponent('Component.Text');
+    object.setParent(parent);
+    object.getTransform().setLocalPosition(location);
+    return object;
+  }
+
+  private createText(parent: SceneObject, name: string, location: vec3, size: number, width: number, height: number): Text {
+    const text = this.createObject(parent, name, location).createComponent('Component.Text');
+    text.font = this.readingFont;
     text.size = size;
-    text.layoutRect = Rect.create(-35, 35, -13, 13);
-    text.depthTest = false;
-    this.created.push(object);
+    text.layoutRect = Rect.create(-width / 2, width / 2, -height / 2, height / 2);
+    text.horizontalOverflow = HorizontalOverflow.Wrap;
+    text.verticalOverflow = VerticalOverflow.Shrink;
     return text;
   }
 
-  private bindTrigger(interactable: Interactable | undefined, action: () => void, label: string): void {
-    if (!interactable) {
-      this.log(`${label} Interactable is not wired (scene/CLAD setup required).`);
-      return;
+  private bindControl(
+    root: SceneObject, event: GuideControl, label: string, x: number, width: number,
+    interactable: Interactable | undefined, action: () => void
+  ): void {
+    let lastPressAt = -Infinity;
+    const activate = () => {
+      const now = getTime();
+      if (now - lastPressAt < REPEAT_PRESS_INTERVAL_SECONDS) return;
+      lastPressAt = now;
+      action();
+    };
+    if (interactable) {
+      const unsubscribe = interactable.onInteractorTriggerStart.add(activate);
+      if (typeof unsubscribe === 'function') this.unsubscribe.push(unsubscribe);
+    } else {
+      const object = this.createObject(root, label, new vec3(x, -16, 0));
+      const button = object.createComponent(Button.getTypeName()) as Button;
+      button.setVariant({ theme: 'System3', shape: 'Rectangle', style: event === 'start' || event === 'confirm' ? 'Primary' : 'Secondary' });
+      button.size = new vec3(width, 5, 1);
+      button.initialize();
+      const caption = this.createText(object, `${label} caption`, new vec3(0, 0, 0.85), 64, width - 1, 3.6);
+      caption.text = label;
+      const unsubscribe = button.onTriggerUp.add(activate);
+      if (typeof unsubscribe === 'function') this.unsubscribe.push(unsubscribe);
+      this.controls[event] = object;
     }
-    // Interactable supports both hand-pinch and preview mouse through InteractionKit.
-    const unsubscribe = interactable.onInteractorTriggerStart.add(() => action());
-    if (typeof unsubscribe === 'function') this.unsubscribe.push(unsubscribe);
   }
 
   private updateView(): void {
     const presentation = getGuidePresentation(this.guide);
     if (this.titleText) this.titleText.text = presentation.title;
-    if (this.bodyText) this.bodyText.text = presentation.body;
+    if (this.bodyText) this.bodyText.text = presentation.showChainRoute && !this.chainRoute
+      ? 'Locate the rear sprocket and front chainring. On a stable bike, seat the chain with the drivetrain still.'
+      : presentation.body;
     if (this.footerText) this.footerText.text = presentation.footer;
+    const state = this.guide.getSnapshot();
     if (this.statusText) {
-      const state = this.guide.getSnapshot();
-      this.statusText.text = `${state.phase.toUpperCase()} · ${state.confirmed.length}/${this.guide.steps.length} confirmed · USER CONTROLLED · TRAINING ONLY`;
+      this.statusText.text = this.feedback || `${state.confirmed.length}/${this.guide.steps.length} checks confirmed · Training only`;
     }
-    const markers: Record<string, SceneObject | undefined> = {
-      chain: this.chainMarker, derailleur: this.derailleurMarker,
-      sprocket: this.sprocketMarker, crank: this.crankMarker, wheel: this.wheelMarker
-    };
-    for (const key of Object.keys(markers)) {
-      if (markers[key]) markers[key]!.enabled = presentation.target === key;
+    for (const [part, marker] of Object.entries(this.markers)) {
+      if (marker) marker.enabled = presentation.target === part;
     }
+    if (this.chainRoute) this.chainRoute.enabled = presentation.showChainRoute;
+    for (const [event, control] of Object.entries(this.controls)) {
+      if (control) control.enabled = VISIBLE_CONTROLS[state.phase].includes(event as GuideControl);
+    }
+  }
+
+  private openModes(): void {
+    if (!this.panel) this.panel = new FieldModesUI(this.getSceneObject(), this.readingFont, id => this.selectModeAction(id));
+    if (!this.activities) {
+      let saved: string | undefined;
+      try { saved = global.persistentStorageSystem.store.getString(LOCAL_FIELD_KEY); }
+      catch { this.log('Field journal local storage unavailable.'); }
+      this.activities = new FieldActivities(saved);
+    }
+    this.screen = 'menu';
+    if (this.demoRoot) this.demoRoot.enabled = false;
+    this.panel.open(MENU_CARD, { id: 'bike', label: 'Bike lesson' });
+    this.log('MODES: OPEN');
+  }
+
+  private selectModeAction(id: string): void {
+    if (!this.panel || !this.activities) return;
+    if (id === 'bike') {
+      this.panel.hide();
+      if (this.demoRoot) this.demoRoot.enabled = true;
+      return;
+    }
+    if (id === 'menu') {
+      this.quiet.close();
+      this.screen = 'menu';
+    } else if (this.screen === 'menu') {
+      if (!MENU_CARD.choices.some(choice => choice.id === id)) return;
+      this.screen = id as FieldScreen;
+      if (this.screen === 'quiet') this.quiet.open();
+      else if (this.screen !== 'privacy' && this.screen !== 'menu') this.activities.open(this.screen);
+      this.log(`MODE: ${this.screen}`);
+    } else if (this.screen === 'quiet') {
+      this.quiet.choose(id, getTime());
+    } else if (this.screen !== 'privacy') {
+      const previous = this.activities.serialize();
+      if (this.activities.choose(id)) {
+        const current = this.activities.serialize();
+        if (current !== previous) {
+          try { global.persistentStorageSystem.store.putString(LOCAL_FIELD_KEY, current); }
+          catch { this.log('Field journal storage write failed.'); }
+        }
+      }
+    }
+    this.renderMode();
+  }
+
+  private renderMode(): void {
+    if (!this.panel || !this.activities) return;
+    if (this.screen === 'menu') {
+      this.panel.show(MENU_CARD, { id: 'bike', label: 'Bike lesson' });
+      return;
+    }
+    const card = this.screen === 'quiet' ? this.quiet.getCard(getTime())
+      : this.screen === 'privacy' ? PRIVACY_CARD : this.activities.getCard();
+    this.panel.show(card, { id: 'menu', label: 'All modes' });
   }
 
   private log(message: string): void {
@@ -99,6 +246,9 @@ export class SPECSFieldGuide extends BaseScriptComponent {
 
   private apply(label: string, result: { ok: boolean; reason?: string }): void {
     this.log(`${label}: ${result.ok ? 'OK' : `DENIED ${result.reason}`}`);
+    this.feedback = result.reason === 'confirmation_required'
+      ? 'Confirm this check before continuing.'
+      : result.reason === 'at_first_step' ? 'You are at the first step.' : '';
     this.updateView();
   }
 
@@ -111,11 +261,11 @@ export class SPECSFieldGuide extends BaseScriptComponent {
   reset(): void { this.apply('RESET', this.guide.transition('reset')); }
 
   private dispose(): void {
+    this.panel?.destroy();
+    this.panel = null;
     for (const remove of this.unsubscribe) remove();
     this.unsubscribe = [];
-    for (const object of this.created) {
-      if (!object.isBeingDestroyed) object.destroy();
-    }
-    this.created = [];
+    if (this.demoRoot && !this.demoRoot.isBeingDestroyed) this.demoRoot.destroy();
+    this.demoRoot = null;
   }
 }

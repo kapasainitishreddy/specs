@@ -48,7 +48,7 @@ See [winner-inspired implementation notes](docs/INSPIRATION_AND_COMPETITIVE_LESS
 
 ## Learn AR with SPECS
 
-The browser prototype is the shared interaction reference. A native Snap Lens Studio project, CLAD execution, Lens Studio MCP evidence and Preview verification are still outstanding. See [the Learn AR plan](docs/LEARN_AR_WITH_SPECS.md).
+**SPECS Field Guide** is the separate native hackathon entry: a five-step bicycle-chain training Lens with instructions next to the relevant part. The [Lens Studio project](lens-native/SPECSFieldGuide.esproj) contains the native foundation. See the [submission checklist](devpost/ACCEPTANCE_CHECKLIST.md) for setup, build status, and the evidence still needed.
 
 ## Important truth-in-labeling
 
@@ -62,4 +62,4 @@ MIT. See [LICENSE](LICENSE).
 
 The new `lens-native/` project is based on the official Snap 5.25 Base Template and adds a scripted Field Guide with 20 independently tested state/provenance cases. Its source, attribution, and CLAD setup are on the [native Lens feature branch](https://github.com/kapasainitishreddy/specs/tree/feat/specs-native-field-guide-20261121/lens-native). `npm run lens:deps` restores official Git LFS assets locally; `npm run test:lens` verifies guide logic on Node 22+.
 
-The native build is **not Lens Studio Preview verified**: CLAD scene assembly, SIK button wiring, LEAF tests, and Devpost's user-led `plan-lens` approval remain outstanding. Do not claim this draft is a completed hackathon Lens.
+The local Lens compiled and ran the five-step training flow in Lens Studio 5.25 Interactive Preview. See the [Preview acceptance record](devpost/NATIVE_LEAF_TEST_PLAN.md) for results. The [submission checklist](devpost/ACCEPTANCE_CHECKLIST.md) tracks the approved Devpost plan, clean-checkout verification, and demo video.
