@@ -47,4 +47,4 @@ Start the browser companion with `npm run dev` from the repository root. Open th
 
 ## Submission evidence
 
-The 58-second video shows real-bike video input in Lens Studio Preview, the 3D training sequence, and three Home actions using scripted inputs and household footage. The additional flows above can be tried from the repository. The clean checkout restored the official packages and passed 70 automated tests. See the [Preview acceptance notes](NATIVE_LEAF_TEST_PLAN.md) and [vision notes](VISION_DEMO.md) for the editor results and remaining hardware checks.
+The 1:46 video opens with groceries, laundry timers, and a saved spot for glasses. It then shows real-bike video input in Lens Studio Preview, the 3D chain lesson, the Nature journal, Play, laundry practice, Inspect, Quiet, and Privacy. The final section is labeled Browser Companion and shows the flat-tire guide, kitchen and pet-care checklists, and interactive learning. The clean checkout restored the official packages and passed 70 automated tests. See the [Preview acceptance notes](NATIVE_LEAF_TEST_PLAN.md) and [vision notes](VISION_DEMO.md) for editor results and remaining hardware checks.
