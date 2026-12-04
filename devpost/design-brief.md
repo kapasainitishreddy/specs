@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 
 # Design brief: Ariadne's Thread
@@ -50,6 +50,8 @@ Each one can be checked in Lens Studio's preview.
 4. Finish five confirmations and reach the completion screen. In a separate run, choose **Stop** and see the guide end.
 
 ## How this fits into SPECS
+
+The [full SPECS project brief](PROJECT_BRIEF.md) covers the native Lens, browser companion, and use cases under consideration.
 
 SPECS helps people observe, follow a few steps, and confirm what they did. Ariadne's Thread applies that loop to one repair task with a spatial cue the Preview can show clearly.
 

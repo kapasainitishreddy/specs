@@ -1,6 +1,6 @@
 # Run SPECS Field Guide for judging
 
-**Ariadne’s Thread** is the entry for Learn AR with SPECS. Open the native Lens from this branch. It uses the SPECS 27 Interactive Preview in Lens Studio 5.25 and can be tried on a laptop.
+**Ariadne’s Thread** is the entry for Learn AR with SPECS. Open the native Lens from this branch. It uses the SPECS 27 Interactive Preview in Lens Studio 5.25 and can be tried on a laptop. The [full project brief](PROJECT_BRIEF.md) covers the Lens, browser companion, and planned features.
 
 ## Open the Lens
 
