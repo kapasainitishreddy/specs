@@ -22,6 +22,23 @@ function textureMaterial(texture: Texture): Material {
   return material;
 }
 
+export function findTrackedCamera(): Camera | null {
+  const find = (object: SceneObject): Camera | null => {
+    const camera = object.getComponent('Component.Camera');
+    if (camera && object.getComponent('Component.DeviceTracking')) return camera;
+    for (let i = 0; i < object.getChildrenCount(); i++) {
+      const match = find(object.getChild(i));
+      if (match) return match;
+    }
+    return null;
+  };
+  for (let i = 0; i < global.scene.getRootObjectsCount(); i++) {
+    const match = find(global.scene.getRootObject(i));
+    if (match) return match;
+  }
+  return null;
+}
+
 export class BikeVision {
   readonly sample: boolean;
   private readonly root: SceneObject;
@@ -166,7 +183,7 @@ export class BikeVision {
 
   showDetection(box: BikeDetection): void {
     if (!this.sample) {
-      const camera = this.getCamera();
+      const camera = findTrackedCamera();
       if (camera) {
         this.reticle = draw(camera.getSceneObject(), 'Aim at drivetrain', ring([0, 0], 1, 0.13), this.material, -65);
       }
@@ -183,28 +200,11 @@ export class BikeVision {
     ], this.material, 0.4);
   }
 
-  private getCamera(): Camera | null {
-    const find = (object: SceneObject): Camera | null => {
-      const own = object.getComponent('Component.Camera');
-      if (own && own.getSceneObject().getComponent('Component.DeviceTracking')) return own;
-      for (let i = 0; i < object.getChildrenCount(); i++) {
-        const match = find(object.getChild(i));
-        if (match) return match;
-      }
-      return null;
-    };
-    for (let i = 0; i < global.scene.getRootObjectsCount(); i++) {
-      const match = find(global.scene.getRootObject(i));
-      if (match) return match;
-    }
-    return null;
-  }
-
   place(onPlaced: (success: boolean) => void): void {
     this.box?.destroy();
     this.box = null;
     if (this.sample) { onPlaced(true); return; }
-    const camera = this.getCamera();
+    const camera = findTrackedCamera();
     if (!camera) { onPlaced(false); return; }
     try {
       const module = require('LensStudio:WorldQueryModule') as WorldQueryModule;

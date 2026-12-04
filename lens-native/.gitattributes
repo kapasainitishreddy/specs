@@ -264,6 +264,7 @@ Packages/**/*.worldmesh !filter !diff !merge text eol=lf linguist-language=yaml 
 # Keep the OFL font directly available on a clean checkout.
 Assets/Fonts/*.ttf !filter !diff !merge -text
 
-# Keep the small detector and the two Preview photos available on clone.
+# Keep the detector, Preview photos and training bike available on clone.
 Assets/Vision/*.jpg !filter !diff !merge -text
 Assets/Vision/*.onnx !filter !diff !merge -text
+Assets/Vision/*.glb !filter !diff !merge -text
