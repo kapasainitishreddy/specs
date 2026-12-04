@@ -1,6 +1,6 @@
 # SPECS Field Guide · Ariadne’s Thread
 
-This is a **new native Lens Studio 5.25 project** prepared for the November–December 2026 Learn AR with SPECS hackathon. It is separate from the broader SPECS browser assistant at the repository root.
+This is a **new native Lens Studio 5.25 project** prepared for the November–December 2026 Learn AR with SPECS hackathon. It is separate from the broader SPECS browser assistant at the repository root. [Judging and Preview walkthrough](../devpost/SUBMISSION.md)
 
 ## What is actually implemented
 
@@ -14,7 +14,8 @@ This is a **new native Lens Studio 5.25 project** prepared for the November–De
 - Contextual UI Kit buttons for Start Training, Back, Confirm, Next, Stop and Reset. The controller creates these controls itself and accepts individual Inspector overrides.
 - A world-space instruction card, confirmation prompts and progress beside the rig.
 - **More Modes** opens an inspection sample, a three-step laundry guide, a private dog and flower journal, a three-round visual pattern game, a quiet check-in, and a privacy screen. Use **All modes** to switch activities or **Bike lesson** to return to the rig.
-- Quiet offers optional grounding and breathing cues plus a clearly labeled, manually triggered wearable simulation. The Lens receives no live wearable readings, collects no camera or microphone media, and makes no health inference. The journal stores confirmed counts and sample issue categories in local Lens storage.
+- Quiet offers optional grounding and breathing cues plus a clearly labeled, manually triggered wearable simulation. Quiet receives no live wearable readings and makes no health inference. The journal stores confirmed counts and sample issue categories in local Lens storage.
+- **Scan Bike** runs local SnapML inference on the included photograph in the standard Preview. The test video also demonstrates bicycle detection from a recorded clip. The scan does not save the frames. See [vision notes](../devpost/VISION_DEMO.md).
 - An observation provenance layer that distinguishes user selection from unverified model inference.
 - Native Node.js tests cover guide behavior, route visibility, practice decisions, provenance, activity state and the quiet check-in. The project also includes a script to restore the official Snap template assets.
 
@@ -51,14 +52,9 @@ The portable project compiled and initialized in SPECS 27 Interactive Preview fr
 
 **Home** saves on the Lens by default. To share its actions with the browser and phone, serve SPECS Home at a trusted HTTPS origin, open **Pair devices**, and copy its private link. In your local Lens Studio copy, set the controller's **Home Pair Link** input to that link. Keep the token out of Git. Open Home and choose **Sync** to refresh remote edits. A saved spot is a manual note with a timestamp. [Snap Internet access documentation](https://docs.lensstudio.com/develop/capabilities/cloud-networking-and-storage/networking/internet-access)
 
-## Official organizer workflow still required
+## Planning and Preview evidence
 
-1. In Lens Studio, open the .esproj file. Connect the Lens Studio MCP to your coding agent.
-2. Install Snap CLAD per [official setup](https://docs.lensstudio.com/build-with-ai/clad/about/what-is-clad).
-3. From `lens-native/`, install the [Devpost Learn skill pack](https://github.com/challengepost/learn-specs) and run `plan-lens`. The learner makes the final design decisions and approves the generated `lens-native/devpost/design-brief.md`.
-4. Copy that approved brief into repository-root `devpost/design-brief.md` for judging. `devpost/design-brief-prep.md` is only a prep note and **does not** prove the skill ran.
-5. In a fresh agent chat in the same Lens Studio folder, follow `CLAD_HANDOFF.md` and build with CLAD, Lens Studio MCP, and real LEAF tests.
-6. Capture evidence from the **actual Lens Studio Preview** and record a public video shorter than 3 minutes.
+The [Devpost Learn plan-lens brief](../devpost/design-brief.md) describes the spatial lesson. The [judging walkthrough](../devpost/SUBMISSION.md) reflects the version shown in the submission video. The [Preview acceptance record](../devpost/NATIVE_LEAF_TEST_PLAN.md) lists observed editor checks and the remaining standalone LEAF scenario work.
 
 ## Verify locally
 
@@ -71,7 +67,7 @@ The native unit tests run in Node.js. The [Preview acceptance record](../devpost
 
 ## Boundaries
 
-- No sign-language interpretation or automatic bicycle recognition.
+- The shipped Preview model recognizes the bicycle class. Live headset scanning requires a device-format model and hardware testing.
 - No remote camera analysis or cloud inference.
 - No physical repair is automatically completed by AI.
 - No vehicle or building safety certification.
