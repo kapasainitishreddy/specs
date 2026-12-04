@@ -1,4 +1,4 @@
-const CACHE_NAME = 'specs-static-v3';
+const CACHE_NAME = 'specs-static-v4';
 const STATIC_ASSETS = [
   '/', '/index.html', '/icon.svg', '/app.webmanifest', '/src/main.js', '/src/styles.css',
   '/src/modules/planner.js', '/src/modules/evidence.js', '/src/modules/safety.js', '/src/modules/simulator.js',

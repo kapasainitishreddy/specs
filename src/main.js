@@ -11,6 +11,7 @@ const state = {
   activeModule: 'repair',
   scenario: null,
   currentStep: 0,
+  tireParkingConfirmed: false,
   completed: new Set(),
   cameraStream: null,
   imageDataUrl: '',
@@ -264,6 +265,103 @@ function renderTaskPanel() {
   </section>`;
 }
 
+function isTireGuide() {
+  return state.scenario?.id === 'tire-change';
+}
+
+function renderTireGuide() {
+  const { scenario, completed, currentStep, tireParkingConfirmed, safetyResult } = state;
+  const hasStopped = safetyResult?.id === 'roadside-danger';
+  const total = scenario.steps.length;
+  const done = completed.size;
+  const step = scenario.steps[currentStep];
+  const allDone = done === total;
+
+  let content;
+  if (hasStopped) {
+    content = `<section class="tire-surface tire-stop" aria-labelledby="tire-phase">
+      <div class="tire-stop-header">${icon('shield')}<h2 id="tire-phase" tabindex="-1">Stop here and get roadside help</h2></div>
+      <p>${escapeHtml(safetyResult.message)}</p>
+      <ul>${safetyResult.actions.map(action => `<li>${escapeHtml(action)}</li>`).join('')}</ul>
+      <div class="tire-actions"><button class="button tire-quiet" data-action="tire-recheck">Recheck parking location</button></div>
+    </section>`;
+  } else if (!tireParkingConfirmed) {
+    content = `<section class="tire-surface" aria-labelledby="tire-phase">
+      <h2 id="tire-phase" tabindex="-1">Where are you parked?</h2>
+      <p>Start only when the car is stationary on firm, level ground, away from moving traffic.</p>
+      <div class="tire-actions">
+        <button class="button button-primary" data-action="tire-parked">Parked safely away from traffic ${icon('arrow')}</button>
+        <button class="button tire-quiet" data-action="tire-stop">Near traffic or unsure</button>
+      </div>
+    </section>`;
+  } else {
+    content = `<div class="tire-workspace">
+      <section class="tire-surface" aria-labelledby="tire-phase">
+        <div class="tire-progress">
+          <label for="tire-progress">${done} of ${total} checks confirmed</label>
+          <progress id="tire-progress" value="${done}" max="${total}"></progress>
+        </div>
+        ${allDone ? `<h2 id="tire-phase" tabindex="-1">Checklist complete</h2>
+          <p>You confirmed all seven checks. Follow the spare tire limits in your vehicle manual and arrange repair or replacement of the flat tire.</p>
+          <div class="tire-actions">
+            <button class="button button-primary" data-action="save-session">${icon('check')} Save session</button>
+            <button class="button tire-quiet" data-action="reset-task">Start a new check</button>
+          </div>` : `<h2 id="tire-phase" tabindex="-1">${escapeHtml(step.title)}</h2>
+          <p>${escapeHtml(step.detail)}</p>
+          <div class="tire-confirmation">
+            ${icon('check')}<div><strong>Confirm before continuing</strong><p>${escapeHtml(step.check)}</p></div>
+          </div>
+          <div class="tire-actions">
+            <button class="button button-primary" data-action="complete-step">${icon('check')} Confirm and continue</button>
+            <button class="button tire-quiet" data-action="speak-step">${icon('volume')} Read aloud</button>
+          </div>`}
+      </section>
+      <details class="tire-overview">
+        <summary>Checklist overview</summary>
+        <ol>${scenario.steps.map((item, index) => {
+          const checked = completed.has(index);
+          const current = !allDone && index === currentStep;
+          return `<li ${current ? 'aria-current="step"' : ''}>
+            <span class="tire-step-mark" aria-hidden="true">${checked ? icon('check') : index + 1}</span>
+            <span>${escapeHtml(item.title)}<small>${checked ? 'Confirmed' : current ? 'Current check' : 'Upcoming'}</small></span>
+          </li>`;
+        }).join('')}</ol>
+      </details>
+    </div>`;
+  }
+
+  return `<main class="tire-guide">
+    <nav class="tire-nav" aria-label="Repair guide">
+      <button class="button tire-quiet" data-action="tire-exit">${icon('arrow')} Back to Repair</button>
+      ${tireParkingConfirmed ? '<button class="button tire-quiet" data-action="tire-reset-location">Parking location changed</button>' : ''}
+    </nav>
+    <header class="tire-heading">
+      <h1>Change a flat tire</h1>
+      <p>Follow your vehicle manual and confirm each check as you go.</p>
+    </header>
+    ${content}
+  </main>${renderToast()}`;
+}
+
+function renderTireState() {
+  render();
+  app.querySelector('#tire-phase')?.focus();
+}
+
+function updateTireParking(action) {
+  stopSpeaking();
+  state.activeModule = 'repair';
+  stopCamera(state.cameraStream);
+  state.cameraStream = null;
+  state.tireParkingConfirmed = action === 'tire-parked';
+  state.safetyResult = action === 'tire-stop'
+    ? evaluateSafety('Flat tire on the highway', 'repair')
+    : null;
+  state.currentStep = 0;
+  state.completed = new Set();
+  renderTireState();
+}
+
 function renderSessions() {
   if (!state.showHistory) return '';
   const sessions = state.sessions;
@@ -380,6 +478,10 @@ function renderToast() {
 }
 
 function render() {
+  if (isTireGuide()) {
+    app.innerHTML = renderTireGuide();
+    return;
+  }
   app.innerHTML = `<div class="app-shell ${state.largeText ? 'large-text' : ''}">${renderSidebar()}<main class="main-area">${renderTopbar()}<div class="page-content">${renderHero()}${renderWorkspace()}${renderSessions()}</div><footer class="app-footer"><span>© 2026 SPECS · Built to help people do more themselves.</span><span>Prototype only · verify important instructions</span></footer></main>${renderToast()}</div>`;
   const video = app.querySelector('#camera-preview');
   if (video && state.cameraStream) {
@@ -404,6 +506,10 @@ function beginScenario(id) {
   state.assistantResult = '';
   state.assistantStatus = 'idle';
   state.prompt = '';
+  if (isTireGuide()) {
+    updateTireParking('tire-recheck');
+    return;
+  }
   render();
 }
 
@@ -420,6 +526,14 @@ async function askAssistant() {
     return;
   }
   const safety = evaluateSafety(effectivePrompt, state.activeModule);
+  const scenario = inferScenario(prompt, state.activeModule);
+  if (safety.id === 'roadside-danger' && scenario?.id === 'tire-change') {
+    state.scenario = scenario;
+    state.assistantResult = '';
+    state.assistantStatus = 'idle';
+    updateTireParking('tire-stop');
+    return;
+  }
   if (safety.action !== 'allow') {
     state.safetyResult = safety;
     state.scenario = null;
@@ -429,7 +543,10 @@ async function askAssistant() {
     return;
   }
   state.safetyResult = null;
-  const scenario = inferScenario(prompt, state.activeModule);
+  if (scenario?.id === 'tire-change') {
+    beginScenario(scenario.id);
+    return;
+  }
   if (scenario) {
     state.scenario = scenario;
     state.currentStep = 0;
@@ -507,11 +624,14 @@ async function handleUpload(file) {
 }
 
 function updateStepDone() {
-  if (!state.scenario) return;
+  if (!state.scenario || (isTireGuide() && !state.tireParkingConfirmed)) return;
   state.completed.add(state.currentStep);
   const next = state.scenario.steps.findIndex((_, index) => !state.completed.has(index));
   state.currentStep = next === -1 ? state.scenario.steps.length - 1 : next;
-  render();
+  if (isTireGuide()) {
+    stopSpeaking();
+    renderTireState();
+  } else render();
 }
 
 function saveCurrentSession() {
@@ -633,6 +753,20 @@ app.addEventListener('click', async (event) => {
   const actionTarget = event.target.closest('[data-action]');
   if (!actionTarget) return;
   const action = actionTarget.dataset.action;
+  if (isTireGuide() && action === 'tire-exit') {
+    stopSpeaking();
+    state.scenario = null;
+    state.safetyResult = null;
+    state.completed = new Set();
+    render();
+    const entry = app.querySelector('[data-scenario="tire-change"]');
+    entry?.focus();
+    return;
+  }
+  if (isTireGuide() && ['tire-parked', 'tire-stop', 'tire-recheck', 'tire-reset-location'].includes(action)) {
+    updateTireParking(action);
+    return;
+  }
   if (action === 'start-camera') await handleCameraStart();
   else if (action === 'stop-camera') handleCameraStop();
   else if (action === 'capture-frame') handleCapture();
@@ -686,4 +820,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
-render();
+if (new URLSearchParams(location.search).get('guide') === 'flat-tire') beginScenario('tire-change');
+else render();

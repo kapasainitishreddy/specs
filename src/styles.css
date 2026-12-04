@@ -21,3 +21,66 @@
 @media(max-width:760px){.object-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.object-choice:last-child{grid-column:span 2}.evidence-form-footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:640px){.topbar-actions{gap:6px}.model-status{padding-right:7px;font-size:8px}.topbar-button{padding-inline:8px}.topbar-button span{display:none}.hero-row{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:21px}.hero-note{font-size:8px;padding:8px 10px}h1{font-size:31px}.hero-row p{font-size:11px;line-height:1.5}.panel{padding:15px;border-radius:15px}.panel-heading{margin-bottom:13px}.panel-heading h2{font-size:15px}.camera-stage{min-height:220px}#camera-preview,.captured-image{min-height:220px}.camera-actions .button{min-height:35px;padding-inline:10px;font-size:9px}.prompt-footer{align-items:flex-end}.prompt-footer>.microcopy{max-width:135px}.task-body{grid-template-columns:1fr}.step-list{grid-template-columns:repeat(2,minmax(0,1fr))}.step-list-item{min-height:54px;padding:6px}.step-list-copy b{font-size:8px}.step-list-copy small{font-size:7px}.current-step-card{min-height:220px;padding:15px}.content-rail{grid-template-columns:1fr}.privacy-rail{grid-column:auto}.phrase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ripple-controls{grid-template-columns:1fr;gap:12px}.ripple-controls>.text-button{grid-column:auto}.ripple-results{grid-template-columns:repeat(3,minmax(0,1fr))}.ripple-stat b{font-size:16px}.echo-panel{grid-template-columns:1fr;gap:12px}.timeline-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.timeline-item{grid-template-columns:34px 10px 1fr;gap:6px;padding:8px 5px}.timeline-copy b{font-size:8px}.timeline-copy small{font-size:7px}.event-detail{min-height:200px;padding:15px}.learn-tab{min-height:48px;padding:6px}.learn-tab b{font-size:8px}.learn-tab small{font-size:7px}.force-stage{height:190px}.spectra-panel .ripple-controls{grid-template-columns:1fr}.app-footer{flex-direction:column;gap:5px;font-size:7px}.task-footnote{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Flat-tire guide */
+.tire-guide {
+  --tire-surface: #17292e;
+  --tire-quiet: #c0cec8;
+  --tire-edge: #304449;
+  max-width: 68rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+.tire-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--tire-edge); }
+.tire-nav [data-action="tire-exit"] svg { transform: rotate(180deg); }
+.tire-guide .button { min-height: 44px; border-radius: .55rem; padding: .62rem .9rem; gap: .55rem; white-space: normal; font-size: .94rem; line-height: 1.25; }
+.tire-guide .button:active { transform: translateY(1px); }
+.tire-guide .tire-quiet { background: transparent; border: 1px solid var(--tire-edge); color: var(--text); }
+.tire-guide .tire-quiet:hover { background: var(--tire-surface); border-color: var(--tire-quiet); }
+.tire-heading { margin: 2.25rem 0 1.4rem; }
+.tire-heading h1 { margin: 0 0 .5rem; font-size: 2.75rem; line-height: 1.1; letter-spacing: -.035em; }
+.tire-heading p, .tire-surface p { max-width: 62ch; margin: 0; color: var(--tire-quiet); font-size: 1rem; line-height: 1.6; }
+.tire-surface { min-width: 0; padding: clamp(1.05rem, 3vw, 2rem); border-radius: .9rem; background: var(--tire-surface); }
+.tire-surface h2 { margin: 0 0 .65rem; font-size: 1.65rem; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+.tire-surface h2:focus { outline: none; }
+.tire-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: .65rem; margin-top: 1.35rem; }
+.tire-stop { color: #ffddad; background: #352921; }
+.tire-stop-header { display: flex; align-items: flex-start; gap: .68rem; }
+.tire-stop-header svg { flex: 0 0 1.4rem; width: 1.4rem; height: 1.4rem; margin-top: .18rem; }
+.tire-stop p, .tire-stop li { color: #f2dcc2; }
+.tire-stop ul { margin: .8rem 0 0; padding-left: 1.3rem; line-height: 1.7; }
+.tire-stop .tire-quiet { border-color: #8f7250; }
+.tire-stop .tire-quiet:hover { background: #463526; }
+.tire-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, .55fr); align-items: start; gap: 1rem 1.65rem; }
+.tire-progress { display: grid; gap: .48rem; margin: 0 0 1.35rem; color: var(--tire-quiet); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tire-progress progress { width: 100%; height: .42rem; appearance: none; border: 0; border-radius: 5px; background: var(--tire-edge); accent-color: var(--lime); }
+.tire-progress progress::-webkit-progress-bar { border-radius: 5px; background: var(--tire-edge); }
+.tire-progress progress::-webkit-progress-value { border-radius: 5px; background: var(--lime); }
+.tire-progress progress::-moz-progress-bar { border-radius: 5px; background: var(--lime); }
+.tire-confirmation { display: flex; gap: .65rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--tire-edge); }
+.tire-confirmation > svg { flex: 0 0 1.15rem; margin-top: .2rem; color: var(--lime); }
+.tire-confirmation strong { display: block; margin-bottom: .2rem; font-size: .94rem; }
+.tire-overview { padding: .45rem 0; color: var(--tire-quiet); }
+.tire-overview summary { display: list-item; min-height: 44px; padding: .6rem .35rem; color: var(--text); cursor: pointer; font-weight: 650; }
+.tire-overview summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.tire-overview ol { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.tire-overview li { display: flex; align-items: flex-start; gap: .65rem; padding: .65rem .35rem; border-bottom: 1px solid var(--tire-edge); font-size: .92rem; overflow-wrap: anywhere; }
+.tire-overview li[aria-current="step"] { color: var(--text); }
+.tire-overview small { display: block; margin-top: .18rem; color: var(--tire-quiet); }
+.tire-step-mark { display: grid; flex: 0 0 1.25rem; min-height: 1.2rem; place-items: center; font-variant-numeric: tabular-nums; }
+.tire-step-mark svg { width: 1rem; height: 1rem; color: var(--lime); }
+@media (max-width: 700px) {
+  .tire-workspace { grid-template-columns: minmax(0, 1fr); }
+  .tire-heading h1 { font-size: 2.125rem; }
+}
+@media (max-width: 460px) {
+  .tire-heading { margin: 1.6rem 0 1.1rem; }
+  .tire-actions { flex-direction: column; }
+  .tire-actions .button { justify-content: center; }
+  .tire-nav .button { padding-inline: .55rem; font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tire-guide .button { animation: none; transition: none; }
+  .tire-guide .button:active { transform: none; }
+}

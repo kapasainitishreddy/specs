@@ -20,6 +20,8 @@ Open [SPECSFieldGuide.esproj](../lens-native/SPECSFieldGuide.esproj) in Lens Stu
 3. Choose **Home** to mark milk low, bought, or stocked, start a washer or dryer timer, and save a location for your glasses. The video uses sample household footage and scripted button inputs. Home stores the entries locally by default. The image of the room supplies context for the recording.
 4. **More Modes** includes a manual dog and flower journal, a pattern game, a sample inspection, laundry practice, and a quiet check-in. The optional wearable prompt uses sample input.
 
+5. For the companion section of the video, run `npm run dev` from the repository root and open `/index.html?guide=flat-tire`. Choose **Parked safely away from traffic** to check the ordered steps. Choose **Near traffic or unsure** after rechecking the location to see how the guide stops.
+
 ## Validation
 
 The repository restored the five official template assets from a clean checkout. All 70 unit tests passed, including 39 for the native Lens. Lens Studio SPECS 27 Interactive Preview exercised all five training steps, viewpoint changes, completion, real bicycle video detection, and the Home workflows shown. The [Preview acceptance record](NATIVE_LEAF_TEST_PLAN.md) contains previous editor runs and manual steps. The [vision notes](VISION_DEMO.md) describe the test inputs, device model requirements, and third-party assets.

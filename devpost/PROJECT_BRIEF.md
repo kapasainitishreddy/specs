@@ -24,7 +24,7 @@ Ariadne’s Thread uses the myth’s gold thread to reveal the route of a slippe
 ## Browser and phone companion
 
 - **Communicate** offers a phrase board, speech output, and captions in supported browsers. It includes a request for a qualified ASL interpreter.
-- **Repair** offers bicycle-chain and flat-tire checklists. The tire flow stops when the user reports an unsafe roadside location.
+- **Repair** offers bicycle-chain and flat-tire checklists. The flat-tire guide starts with a parking check. A safe self-reported location opens the ordered checklist. A location near traffic or an uncertain answer stops the checklist and shows roadside help. [AAA roadside guidance](https://cluballiance.aaa.com/the-extra-mile/prepare/car/how-to-change-a-tire)
 - **Everyday** offers laundry sorting and a kitchen reset. SPECS Home adds custom groceries, saved places, washer and dryer timers, and calendar export.
 - **Companion** offers dog and cat care routines.
 - **Inspect** keeps a timestamped evidence log with deletion and JSON export.
@@ -47,4 +47,4 @@ Start the browser companion with `npm run dev` from the repository root. Open th
 
 ## Submission evidence
 
-The 1:46 video opens with groceries, laundry timers, and a saved spot for glasses. It then shows real-bike video input in Lens Studio Preview, the 3D chain lesson, the Nature journal, Play, laundry practice, Inspect, Quiet, and Privacy. The final section is labeled Browser Companion and shows the flat-tire guide, kitchen and pet-care checklists, and interactive learning. The clean checkout restored the official packages and passed 70 automated tests. See the [Preview acceptance notes](NATIVE_LEAF_TEST_PLAN.md) and [vision notes](VISION_DEMO.md) for editor results and remaining hardware checks.
+The 2:01 video opens with groceries, laundry timers, and a saved spot for glasses. It then shows real-bike video input in Lens Studio Preview, the 3D chain lesson, the Nature journal, Play, laundry practice, Inspect, Quiet, and Privacy. The final section is labeled Browser Companion and shows both outcomes of the flat-tire guide, kitchen and pet-care checklists, and interactive learning. The clean checkout restored the official packages and passed 70 automated tests. See the [Preview acceptance notes](NATIVE_LEAF_TEST_PLAN.md) and [vision notes](VISION_DEMO.md) for editor results and remaining hardware checks.
