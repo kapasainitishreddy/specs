@@ -2,6 +2,12 @@
 
 **See more. Understand more. Do more.**
 
+## Learn AR with SPECS submission
+
+[Ariadne’s Thread](devpost/SUBMISSION.md) is the native SPECS Lens for judging. The guide links to the Lens Studio project and shows how to try the bicycle lesson and Home in Interactive Preview. The [plan-lens design brief](devpost/design-brief.md) is in this repository.
+
+## SPECS browser companion
+
 SPECS is a privacy-first, multimodal real-world assistant built around one shared loop:
 
 **Observe → Understand → Guide → Verify → Complete**
