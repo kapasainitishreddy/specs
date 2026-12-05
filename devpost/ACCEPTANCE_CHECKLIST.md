@@ -43,7 +43,7 @@ Wearable integration, live camera or AI recognition, and medical inference are o
 
 - [ ] Disclose the Snap Base Template, official packages, and any other pre-existing code or assets used by the Lens. The browser prototype is a separate project. [Native project provenance](../lens-native/README.md)
 - [x] The GitHub revision excludes local editor MCP configuration and test helper packages.
-- [ ] Grant judges access to the private GitHub repository as specified in the rules and verify their access path.
+- [x] Verified anonymous access to the Lens project and approved planning brief on the [public submission branch](https://github.com/kapasainitishreddy/specs/tree/feat/specs-native-field-guide-20261121).
 - [ ] Open the public video while signed out. Check that controls and source labels are readable, the complete bicycle flow is visible, and each claim matches the recorded behavior.
 - [ ] Enter the English description, repository URL, and video URL in Devpost and submit before the deadline. [Devpost event page](https://learn-specs.devpost.com/)
 

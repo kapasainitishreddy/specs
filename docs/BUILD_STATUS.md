@@ -38,7 +38,7 @@
 - Real vehicle diagnostics, veterinary diagnosis, structural certification, or calibrated flood/physics simulation.
 - Live remote AI provider call; no provider credentials were supplied.
 - Real-device camera, speech and mobile-browser QA.
-- Public release: not yet made. The repository is private; the initial source, tests, documentation and CI workflow are committed to `main`. Keep it private until the native Lens work, asset provenance and submission-readiness review are complete.
+- The source repository is public. The [SPECS submission branch](https://github.com/kapasainitishreddy/specs/tree/feat/specs-native-field-guide-20261121) contains the native Lens, approved planning brief, and judging instructions.
 
 ## Native Lens feature branch (21 November 2026)
 
