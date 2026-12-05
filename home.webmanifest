@@ -1,0 +1,11 @@
+{
+  "name": "SPECS Home",
+  "short_name": "SPECS Home",
+  "description": "Groceries, laundry reminders, and saved places.",
+  "start_url": "/home.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7ef",
+  "theme_color": "#173c31",
+  "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

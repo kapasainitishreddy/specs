@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { householdRoute } from './household-api.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -12,7 +13,8 @@ const MODULES = new Set(['communicate', 'repair', 'everyday', 'companion', 'insp
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.ttf': 'font/ttf'
 };
 
 async function loadEnv() {
@@ -34,12 +36,12 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
-async function readJson(req) {
+async function readJson(req, limit = BODY_LIMIT) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > BODY_LIMIT) throw new Error('Request body is too large.');
+    if (size > limit) throw new Error('Request body is too large.');
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -107,12 +109,12 @@ async function handleAssistant(req, res) {
   }
 }
 
-async function serveStatic(req, res, root) {
+async function serveStatic(req, res, root, defaultPage = 'index.html') {
   const url = new URL(req.url, 'http://localhost');
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { return sendJson(res, 400, { error: 'Invalid path.' }); }
   if (pathname.includes('\0') || pathname.includes('\\')) return sendJson(res, 400, { error: 'Invalid path.' });
-  let filePath = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
+  let filePath = path.resolve(root, `.${pathname === '/' ? `/${defaultPage}` : pathname}`);
   if (!filePath.startsWith(`${path.resolve(root)}${path.sep}`) && filePath !== path.join(path.resolve(root), 'index.html')) {
     return sendJson(res, 403, { error: 'Forbidden.' });
   }
@@ -142,21 +144,25 @@ await loadEnv();
 const PORT = Number(process.env.SPECS_PORT || 4173);
 const HOST = process.env.SPECS_HOST || '127.0.0.1';
 const useDist = process.argv.includes('--dist');
+const homeOnly = process.argv.includes('--home-only');
 const STATIC_ROOT = useDist ? path.join(ROOT, 'dist') : ROOT;
+const handleHousehold = householdRoute(path.resolve(process.env.SPECS_HOME_DATA_DIR || path.join(ROOT, '.specs-home')), readJson, sendJson);
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/household') return handleHousehold(req, res);
   if (url.pathname === '/api/health' && req.method === 'GET') {
-    return sendJson(res, 200, { ok: true, mode: 'local-first', providerConfigured: Boolean(process.env.SPECS_AI_API_KEY && process.env.SPECS_AI_MODEL), modules: [...MODULES] });
+    return sendJson(res, 200, { ok: true, mode: 'local-first', providerConfigured: !homeOnly && Boolean(process.env.SPECS_AI_API_KEY && process.env.SPECS_AI_MODEL), modules: homeOnly ? [] : [...MODULES] });
   }
   if (url.pathname === '/api/assistant') {
+    if (homeOnly) return sendJson(res, 404, { error: 'The assistant is unavailable on this Home server.' });
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' });
     return handleAssistant(req, res);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed.' });
-  return serveStatic(req, res, STATIC_ROOT);
+  return serveStatic(req, res, STATIC_ROOT, homeOnly ? 'home.html' : 'index.html');
 });
 
 server.listen(PORT, HOST, () => {
   console.log(`SPECS ${useDist ? 'preview' : 'development'} server listening on http://${HOST}:${PORT}`);
-  console.log(`Optional model adapter: ${process.env.SPECS_AI_API_KEY && process.env.SPECS_AI_MODEL ? 'configured' : 'disabled (no credentials detected)'}`);
+  if (!homeOnly) console.log(`Optional model adapter: ${process.env.SPECS_AI_API_KEY && process.env.SPECS_AI_MODEL ? 'configured' : 'disabled (no credentials detected)'}`);
 });

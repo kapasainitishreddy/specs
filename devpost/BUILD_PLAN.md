@@ -14,10 +14,11 @@
 
 ## Phase 2: Native Lens
 
-- [ ] Install/open the organizer's required Learn skill pack.
-- [ ] Confirm the exact current event category and acceptance requirements.
-- [ ] Create a new Lens Studio project.
-- [ ] Use Snap CLAD to generate the scene/script scaffold and planning artifacts.
+- [x] Install the organizer's Learn skill pack for Codex in the Lens project folder.
+- [x] Confirm the Round 2 requirements and deadline.
+- [x] Prepare a new SPECS Lens project from the official Base Template.
+- [ ] Run the plan-lens interview with the connected editor and approve the design brief.
+- [ ] Use Snap CLAD to build the training rig and spatial UI.
 - [ ] Use Lens Studio MCP as required by the event instructions.
 - [ ] Implement the selected primary interaction in native Lens Studio components.
 - [ ] Add accessible controls, reset/exit, and always-visible model limitations.
